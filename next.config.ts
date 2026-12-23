@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
+/** Every page is static, so nothing here needs a server at request time. */
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  poweredByHeader: false,
+  reactStrictMode: true,
+  images: { formats: ["image/avif", "image/webp"] },
 };
 
 export default nextConfig;

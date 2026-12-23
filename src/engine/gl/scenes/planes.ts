@@ -7,14 +7,16 @@ import type { Actor, Stage } from "../stage";
 
 /** The sheet everything is printed on is wider than the window and curls away at the bottom. */
 const BEND = /* glsl */ `
-uniform vec2 uView; uniform float uBend, uVel;
+uniform vec2 uView; uniform float uBend, uVel, uSway;
 vec3 bend(vec2 p){
   float t = p.y / (uView.y * .5), x = p.x / (uView.x * .5);
   float k = smoothstep(-1.55, -.30, t);
   float sx = mix(.79, 1., k) + .030 * smoothstep(.25, 1.25, t);
   p.x *= mix(1., sx, uBend);
   p.y -= (1. - k) * x * x * uView.y * .070 * uBend;
-  p.y += x * x * uVel * uView.y * .012;
+  p.y += x * x * uVel * uView.y * .012 * uBend;
+  // sideways: the sheet bows against the direction of travel
+  p.x += (t * t - .4) * uSway * uView.x * .022;
   return vec3(p, 0.);
 }`;
 
@@ -24,7 +26,7 @@ in vec3 position; in vec2 uv; uniform vec4 uRect; out vec2 vUv;
 void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(bend(uRect.xy + position.xy * uRect.zw), 1.); }`;
 
 const FS = /* glsl */ `
-in vec2 vUv; out vec4 o; uniform sampler2D uMap, uFilm; uniform vec4 uRect; uniform vec2 uFit, uFitFilm; uniform float uRadius, uHover, uPulse, uReady, uFilmOn, uShift, uTime;
+in vec2 vUv; out vec4 o; uniform sampler2D uMap, uFilm; uniform vec4 uRect; uniform vec2 uFit, uFitFilm; uniform float uRadius, uHover, uPulse, uReady, uFilmOn, uShift, uSlide, uTime, uCrop; uniform vec3 uBlank;
 vec3 tex(vec2 uv, float blur){
   vec2 m = (uv - .5) * uFit + .5, f = (uv - .5) * uFitFilm + .5;
   if (blur < .0006) { vec3 a = texture(uMap, m).rgb; return uFilmOn > .001 ? mix(a, texture(uFilm, f).rgb, uFilmOn) : a; }
@@ -39,9 +41,9 @@ vec3 tex(vec2 uv, float blur){
 void main(){
   vec2 p = (vUv - .5) * uRect.zw; float d = roundedBox(p, uRect.zw * .5, uRadius);
   float a = 1. - smoothstep(-.7, .7, d); if (a < .003) discard;
-  vec2 uv = (vUv - .5) * (1.0 - .045 * uHover - .05 * uPulse) + .5; uv.y += uShift * .045 * (1. - uHover);
-  uv = (uv - .5) * .93 + .5;
-  vec3 c = mix(vec3(.86,.87,.91), tex(uv, uPulse * .030), uReady);
+  vec2 uv = (vUv - .5) * (1.0 - .045 * uHover - .05 * uPulse) + .5; uv.y += uShift * .045 * (1. - uHover); uv.x -= uSlide * .05;
+  uv = (uv - .5) * uCrop + .5;
+  vec3 c = mix(uBlank, tex(uv, uPulse * .030), uReady);
   o = vec4(c, a);
 }`;
 
@@ -92,17 +94,17 @@ const cover = (out: THREE.Vector2, box: number, media: number) => (box > media ?
 const uniforms = (): Uniforms => ({
   uView: { value: new THREE.Vector2() }, uRect: { value: new THREE.Vector4() }, uBend: { value: 1 }, uVel: { value: 0 },
   uMap: { value: null }, uFilm: { value: null }, uFit: { value: new THREE.Vector2(1, 1) }, uFitFilm: { value: new THREE.Vector2(1, 1) },
-  uRadius: { value: 20 }, uHover: { value: 0 }, uPulse: { value: 0 }, uReady: { value: 0 }, uFilmOn: { value: 0 }, uShift: { value: 0 }, uTime: { value: 0 },
+  uRadius: { value: 20 }, uHover: { value: 0 }, uPulse: { value: 0 }, uReady: { value: 0 }, uFilmOn: { value: 0 }, uShift: { value: 0 }, uSlide: { value: 0 }, uSway: { value: 0 }, uCrop: { value: 0.93 }, uBlank: { value: new THREE.Vector3(0.86, 0.87, 0.91) }, uTime: { value: 0 },
 });
 
-type Card = { track: Track; mesh: THREE.Mesh; u: Uniforms; media?: Media; film?: ReturnType<typeof makeFilm>; hot: boolean; hover: number; pulse: number; asked: boolean; off: () => void };
+type Card = { exact: boolean; by: number; round: number | null; track: Track; mesh: THREE.Mesh; u: Uniforms; media?: Media; film?: ReturnType<typeof makeFilm>; hot: boolean; hover: number; pulse: number; asked: boolean; off: () => void };
 
 /** Project covers, drawn on the bent sheet over their DOM boxes. */
 export class Cards implements Actor {
   private cards: Card[];
   private geometry = new THREE.PlaneGeometry(1, 1, 24, 16);
 
-  constructor(private stage: Stage, els: HTMLElement[]) {
+  constructor(private stage: Stage, els: HTMLElement[], private flat = false) {
     this.cards = els.map((el) => {
       const u = uniforms();
       const mesh = new THREE.Mesh(this.geometry, material(VS, FS, u, { transparent: true, depthTest: false, depthWrite: false }));
@@ -111,7 +113,8 @@ export class Cards implements Actor {
       mesh.visible = false;
       stage.scene.add(mesh);
       const link = el.closest<HTMLElement>("a") ?? el;
-      const c: Card = { track: new Track(el), mesh, u, hot: false, hover: 0, pulse: 0, asked: false, off: () => {} };
+      const exact = el.dataset.fit === "exact";
+      const c: Card = { exact, by: Number(el.dataset.drift ?? 0), round: null, track: new Track(el), mesh, u, hot: false, hover: 0, pulse: 0, asked: false, off: () => {} };
       const on = () => {
         c.hot = true;
         c.pulse = 1;
@@ -128,11 +131,17 @@ export class Cards implements Actor {
     });
   }
 
+  resize() {
+    this.cards.forEach((c) => (c.round = null));
+  }
+
   update(f: Frame) {
     const { w, h, mobile } = engine.size;
     for (const c of this.cards) {
       const b = c.track.box;
-      const near = b.y < h * 2.2 && b.y + b.h > -h;
+      // data-drift boxes lag behind the page by a share of their distance from the middle
+      if (c.by) b.y += (b.y + b.h / 2 - h / 2) * c.by;
+      const near = b.y < h * 2.2 && b.y + b.h > -h && b.x < w * 2.4;
       if (near && !c.asked) {
         c.asked = true;
         loadMedia(c.track.el.dataset.media!).then(
@@ -144,7 +153,7 @@ export class Cards implements Actor {
           () => c.track.el.classList.add("is-plain"),
         );
       }
-      const seen = b.y < h * 1.25 && b.y + b.h > -20;
+      const seen = b.y < h * 1.25 && b.y + b.h > -20 && b.x < w * 1.06 && b.x + b.w > -w * 0.06;
       c.mesh.visible = seen && c.asked && !c.track.el.classList.contains("is-plain");
       if (c.film) {
         const v = c.film.v;
@@ -161,12 +170,20 @@ export class Cards implements Actor {
       c.pulse = damp(c.pulse, 0, 3.6, f.dt);
       u.uView.value.set(w, h);
       u.uRect.value.set(b.x + b.w / 2 - w / 2, h / 2 - b.y - b.h / 2, b.w, b.h);
-      u.uBend.value = mobile ? 0.55 : 1;
+      u.uBend.value = this.flat ? 0 : mobile ? 0.55 : 1;
       u.uVel.value = clamp(engine.scroll.vSmooth / 3000, -1, 1);
+      u.uSway.value = this.flat && !mobile ? u.uVel.value : 0;
       u.uHover.value = c.hover;
       u.uPulse.value = c.pulse * c.pulse;
-      u.uShift.value = clamp((b.y + b.h / 2) / h - 0.5, -1, 1);
-      u.uRadius.value = clamp(w * 0.014, 14, 22);
+      const loose = c.exact ? 0 : 1;
+      const railed = this.flat && c.track.railed;
+      u.uCrop.value = c.exact ? 1 : 0.93;
+      u.uShift.value = railed ? 0 : loose * clamp((b.y + b.h / 2) / h - 0.5, -1, 1);
+      u.uSlide.value = railed ? loose * clamp((b.x + b.w / 2) / w - 0.5, -1, 1) : 0;
+      u.uRadius.value = c.round ??= parseFloat(getComputedStyle(c.track.el).borderTopRightRadius) || 0;
+      const g = this.stage.background;
+      const lift = g.r + g.g + g.b < 1.2 ? 0.06 : -0.06;
+      (u.uBlank.value as THREE.Vector3).set(g.r + lift, g.g + lift, g.b + lift);
       if (c.media) {
         cover(u.uFit.value, b.w / b.h, c.media.w / c.media.h);
         u.uReady.value = damp(u.uReady.value, 1, 5, f.dt);

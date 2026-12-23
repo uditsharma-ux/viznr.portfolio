@@ -1,4 +1,6 @@
 import { engine, ORDER, type Frame } from "../engine";
+import { navigating } from "../navigation";
+import { horizontalOf, type Horizontal } from "./horizontal";
 import { clamp, damp, ease, range } from "../math";
 
 /**
@@ -17,11 +19,14 @@ type Fx = {
   p: number;
   rate: number;
   apply: (p: number, f: Frame) => void;
+  rail: Horizontal | null;
+  /** Plays from the start when the page is uncovered, wherever it sits. */
+  enter: boolean;
 };
 
 const GLYPHS = "ABCDEFGHKLMNOPRSTUVXYZ0123456789/+*#";
 
-const builders: Record<string, (el: HTMLElement) => Omit<Fx, "el" | "top" | "h" | "p">> = {
+const builders: Record<string, (el: HTMLElement) => Omit<Fx, "el" | "top" | "h" | "p" | "rail" | "enter">> = {
   title(el) {
     const lines = [...el.querySelectorAll<HTMLElement>(".ln")];
     const words = lines.map((l) => [...l.querySelectorAll<HTMLElement>(".wd")]);
@@ -130,6 +135,50 @@ const builders: Record<string, (el: HTMLElement) => Omit<Fx, "el" | "top" | "h" 
       },
     };
   },
+  /** A line of oversized letters rising in turn. */
+  letters(el) {
+    const all = [...el.querySelectorAll<HTMLElement>(".ch")];
+    return {
+      from: 1,
+      to: 0.5,
+      rate: 5,
+      apply(p) {
+        const n = Math.max(1, all.length);
+        all.forEach((c, i) => {
+          const a = (i / n) * 0.4;
+          const t = ease.out4(range(p, a, a + 0.6));
+          c.style.transform = `translate3d(0,${((1 - t) * 116).toFixed(2)}%,0) rotate(${((1 - t) * 9).toFixed(2)}deg)`;
+        });
+      },
+    };
+  },
+  /** Thin line drawings plot themselves. */
+  draw(el) {
+    const paths = [...el.querySelectorAll<SVGPathElement>("path")];
+    return {
+      from: 0.95,
+      to: 0.55,
+      rate: 5,
+      apply(p) {
+        paths.forEach((x, i) => {
+          x.style.strokeDasharray = "1";
+          x.style.strokeDashoffset = (1 - ease.inOut(range(p, i * 0.18, i * 0.18 + 0.7))).toFixed(4);
+        });
+      },
+    };
+  },
+  /** Bars grow to the value they carry. */
+  bars(el) {
+    const all = [...el.querySelectorAll<HTMLElement>("[data-bar]")];
+    return {
+      from: 0.9,
+      to: 0.5,
+      rate: 5,
+      apply(p) {
+        all.forEach((b, i) => (b.style.transform = `scaleX(${ease.out3(range(p, i * 0.09, i * 0.09 + 0.5)).toFixed(4)})`));
+      },
+    };
+  },
   roll(el) {
     const letters = [...el.querySelectorAll<HTMLElement>(".ch")];
     return {
@@ -149,25 +198,30 @@ const builders: Record<string, (el: HTMLElement) => Omit<Fx, "el" | "top" | "h" 
 
 let items: Fx[] = [];
 let off: (() => void) | null = null;
+let covered = false;
 
 const measure = () => {
   const y = window.scrollY;
   for (const i of items) {
     const r = i.el.getBoundingClientRect();
-    i.top = r.top + y;
+    // Inside a sideways section "top" is measured along the track.
+    i.top = i.rail?.active ? r.left + i.rail.x : r.top + y;
+    // Inside a sticky block it is measured as if nothing had stuck yet.
+    const st = i.el.closest<HTMLElement>("[data-stick]");
+    if (st) i.top = st.parentElement!.getBoundingClientRect().top + y + r.top - st.getBoundingClientRect().top;
     i.h = r.height;
     i.el.dispatchEvent(new Event("vz:measure"));
   }
 };
 
 const update = (f: Frame) => {
-  const { h } = engine.size;
+  const { w, h } = engine.size;
   const y = engine.scroll.y;
   const atEnd = engine.scroll.max - y < 4;
   for (const i of items) {
-    const at = (i.top - y) / h;
+    const at = i.rail?.active ? (i.top - i.rail.x) / w : (i.top - y) / h;
     // Elements near the bottom of the document can always complete.
-    const goal = atEnd && at < 1 ? 1 : range(at, i.from, i.to);
+    const goal = i.enter ? (covered ? 0 : 1) : atEnd && at < 1 ? 1 : range(at, i.from, i.to);
     if (goal === i.p && i.p !== 0 && i.p !== 1) continue;
     if (Math.abs(goal - i.p) < 0.0004) {
       if (goal === i.p) continue;
@@ -186,21 +240,29 @@ export function bindEffects(root: HTMLElement) {
     if (!make) return;
     const made = make(el);
     const d = el.dataset;
-    const fx: Fx = { el, top: 0, h: 0, p: -1, ...made };
+    const fx: Fx = { el, top: 0, h: 0, p: -1, rail: horizontalOf(el), enter: d.enter !== undefined, ...made };
+    if (fx.enter) fx.rate = 2.4;
     if (d.from) fx.from = Number(d.from);
     if (d.to) fx.to = Number(d.to);
     added.push(fx);
   });
   items = items.concat(added);
   const offResize = engine.onResize(measure);
+  covered = !!document.querySelector(".loader") || navigating();
+  const open = () => (covered = false);
+  const shown = [engine.on("reveal", open), engine.on("uncover", open)];
+  // Text is never held back for longer than a slow load can explain.
+  const giveUp = setTimeout(open, 9000);
   for (const i of added) {
-    i.p = range((i.top - scrollY) / engine.size.h, i.from, i.to);
+    i.p = i.enter ? 0 : i.rail?.active ? range((i.top - i.rail.x) / engine.size.w, i.from, i.to) : range((i.top - scrollY) / engine.size.h, i.from, i.to);
     i.apply(i.p, { time: 0, dt: 0.016 });
   }
   off ??= engine.add(update, ORDER.dom);
   const late = setTimeout(measure, 600);
   return () => {
     clearTimeout(late);
+    clearTimeout(giveUp);
+    shown.forEach((f) => f());
     offResize();
     items = items.filter((i) => !added.includes(i));
   };

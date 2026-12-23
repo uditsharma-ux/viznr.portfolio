@@ -22,6 +22,9 @@
   --h-card: clamp(22px, 2.1vw, 38px);
   --ease: cubic-bezier(0.35, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Blocks that slide over the canvas stay a hair short of opaque. Some
+     compositors clip a half covered WebGL layer at the wrong end otherwise. */
+  --sheet: rgb(255 255 255 / 0.998);
   --z-canvas: 0;
   --z-page: 1;
   --z-header: 50;
@@ -312,13 +315,13 @@ noscript .loader, .no-js .loader { display: none; }
 @media (max-width: 811px) { .end__title { font-size: 17.6vw; } .end__crosses { inset: 30vh 8vw; } }
 
 /* Footer ---------------------------------------------------------------- */
-.foot { position: relative; background: #fff; color: #000; padding: clamp(110px, 21vh, 230px) var(--margin) 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.foot { position: relative; background: var(--sheet); color: #000; padding: clamp(110px, 21vh, 230px) var(--margin) 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
 .foot__cols { display: grid; grid-template-columns: 21vw 24vw 1fr; font-size: clamp(16px, 1.25vw, 22px); line-height: 1.45; }
 .foot__cols a:not(.pill), .foot__cols button.txt { display: inline-block; background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); padding-block: 1px; }
 @media (hover: hover) { .foot__cols a:not(.pill):hover, .foot__cols button.txt:hover { background-size: 100% 1px; background-position-x: 0; } }
 .foot__cols h2 { font-size: clamp(34px, 3.375vw, 60px); line-height: 1.12; letter-spacing: -0.03em; }
 .foot__cols dl { display: grid; gap: 2em; }
-.foot__mail { margin-top: 2vw; display: flex; align-items: center; justify-content: space-between; background: var(--page); border-radius: 12px; font-size: clamp(16px, 1.25vw, 22px); min-height: 66px; padding-left: 24px; overflow: hidden; }
+.foot__mail { margin-top: 2vw; display: flex; align-items: center; justify-content: space-between; background: #f0f1fa; border-radius: 12px; font-size: clamp(16px, 1.25vw, 22px); min-height: 66px; padding-left: 24px; overflow: hidden; }
 .foot__mail a { flex: 1; padding: 18px 0; }
 .foot__mail button { align-self: stretch; padding: 0 24px; min-width: 104px; font-size: 15px; font-weight: 500; border-left: 2px solid #fff; transition: background-color 0.3s, color 0.3s; }
 @media (hover: hover) { .foot__mail button:hover { background: var(--cobalt); color: #fff; } }
@@ -326,7 +329,7 @@ noscript .loader, .no-js .loader { display: none; }
 .up { width: 54px; height: 54px; border-radius: 50%; background: #000; color: #fff; display: grid; place-items: center; overflow: hidden; }
 .up svg { width: 16px; height: 16px; transition: transform 0.5s var(--ease); }
 @media (hover: hover) { .up:hover svg { transform: translateY(-4px); } }
-.next { position: relative; display: block; background: var(--night); color: #fff; padding: 4.6vw var(--margin) 3.5vw; --focus: #fff; overflow: hidden; }
+.next { position: relative; display: block; background: color-mix(in srgb, var(--night) 99.8%, transparent); color: #fff; padding: 4.6vw var(--margin) 3.5vw; --focus: #fff; overflow: hidden; }
 .next__kicker { font-size: var(--label); text-transform: uppercase; line-height: 1.3; }
 .next__row { display: flex; justify-content: space-between; align-items: center; margin-top: 3.2vw; }
 .next__name { font-size: clamp(38px, 3.5vw, 64px); text-transform: uppercase; letter-spacing: -0.025em; line-height: 1.1; }

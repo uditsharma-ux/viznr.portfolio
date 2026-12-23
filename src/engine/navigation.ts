@@ -18,6 +18,7 @@ let arrived: (() => void) | null = null;
 
 const key = (i: number) => `vz:scroll:${i}`;
 const colour = (path: string) => {
+  if (path.startsWith("/contact")) return "#04050a";
   if (path.startsWith("/about")) return "#04050a";
   const m = path.match(/^\/projects\/([\w-]+)/);
   if (m) return document.documentElement.dataset[`bg${m[1]}`] ?? "#121416";
@@ -118,6 +119,7 @@ export async function navigate(href: string) {
   if (engine.prefs.reduced) {
     await go();
     busy = false;
+    engine.emit("uncover");
     return;
   }
   engine.lock("route");
@@ -131,6 +133,7 @@ export async function navigate(href: string) {
   // Two settled frames so the first uncovered frame is already drawn.
   await animate(0.12, () => draw(0, 0, true));
   engine.unlock("route");
+  engine.emit("uncover");
   await animate(0.85, (t) => {
     const e = ease.inOut3(t);
     draw(1 - e, Math.sin(Math.PI * e) * 0.16, false);

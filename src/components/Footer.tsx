@@ -81,16 +81,22 @@ export function Footer({ next, resume }: { next: { href: string; name: string; k
             </div>
           </div>
         </div>
-        <div className="foot__base">
-          <p>©2026 {profile.name}</p>
-          <p>Designed and built by VIZRN</p>
-          <button className="up" type="button" aria-label="Back to top" onClick={() => engine.scrollTo(0, 2.2)}>
-            <Arrow dir="up" />
-          </button>
-        </div>
+        <FootBase />
       </footer>
       <NextPage {...next} />
     </>
+  );
+}
+
+export function FootBase() {
+  return (
+    <div className="foot__base">
+      <p>©2026 {profile.name}</p>
+      <p>Designed and built by VIZRN</p>
+      <button className="up" type="button" aria-label="Back to top" onClick={() => engine.scrollTo(0, 2.2)}>
+        <Arrow dir="up" />
+      </button>
+    </div>
   );
 }
 
@@ -99,7 +105,7 @@ export function Footer({ next, resume }: { next: { href: string; name: string; k
  * letting go drains it. It takes a deliberate second gesture, so an ordinary
  * flick to the end of the page never changes route.
  */
-function NextPage({ href, name, kicker = "Keep scrolling\nto learn more" }: { href: string; name: string; kicker?: string }) {
+export function NextPage({ href, name, kicker = "Keep scrolling\nto learn more" }: { href: string; name: string; kicker?: string }) {
   const fill = useRef<HTMLElement>(null);
   useEffect(() => {
     let charge = 0;

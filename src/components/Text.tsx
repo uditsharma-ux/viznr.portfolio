@@ -5,20 +5,22 @@ type SplitProps = {
   as?: ElementType;
   className?: string;
   /** "title" is scrubbed by scroll, "intro" waits for the loader. */
-  fx?: "title" | "intro" | "stagger" | "none";
+  fx?: "title" | "intro" | "stagger" | "letters" | "none";
   /** Index of the line that slides across to sit under the end of the other. */
   slide?: number;
   letters?: boolean;
   id?: string;
+  /** Play once when the page opens instead of following the scroll. */
+  enter?: boolean;
 };
 
 /**
  * Splits known lines into words (or letters) on the server. Assistive tech gets
  * the sentence once; the pieces are hidden from it.
  */
-export function Split({ lines, as: Tag = "div", className = "", fx = "title", slide, letters, id }: SplitProps) {
+export function Split({ lines, as: Tag = "div", className = "", fx = "title", slide, letters, id, enter }: SplitProps) {
   return (
-    <Tag id={id} className={`split ${className}`} data-fx={fx} data-slide={slide}>
+    <Tag id={id} className={`split ${className}`} data-fx={fx} data-slide={slide} data-enter={enter ? "" : undefined}>
       <span className="sr">{lines.join(" ")}</span>
       <span aria-hidden="true">
         {lines.map((line, i) => (

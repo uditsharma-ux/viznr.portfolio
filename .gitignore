@@ -47,3 +47,4 @@ __pycache__/
 /playwright-report/
 .DS_Store
 !.env.example
+scripts/assets/showreel/score.wav

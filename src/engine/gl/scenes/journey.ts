@@ -510,7 +510,8 @@ export class Journey implements Actor {
   }
 
   /** Compiles every shader in the shot before the reader gets there. */
-  async warm() {
+  async warm(whole = true) {
+    if (!whole) return this.stage.compile(this.room, this.roomCam);
     this.tunnel.group.visible = true;
     await Promise.all([this.stage.compile(this.voidScene, this.cam), this.stage.compile(this.corridor.scene, this.corridor.camera), this.stage.compile(this.room, this.roomCam)]);
   }

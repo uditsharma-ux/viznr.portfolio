@@ -7,6 +7,7 @@ import { about, profile, SITE } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { resumeHref } from "@/content/resume";
 import "./globals.css";
+import "./inner.css";
 
 const onest = localFont({
   src: [{ path: "../fonts/Onest-latin-variable.woff2", weight: "100 900", style: "normal" }],
