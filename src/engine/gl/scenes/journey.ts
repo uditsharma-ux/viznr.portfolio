@@ -2,7 +2,7 @@ import * as THREE from "three";
 import cameras from "@/motion/camera-paths.json";
 import timeline from "@/motion/motion-timeline.json";
 import { engine, type Frame } from "../../engine";
-import { clamp, damp, lerp, range, sample } from "../../math";
+import { clamp, damp, ease, lerp, range, sample } from "../../math";
 import { Bloom } from "../bloom";
 import { material, Pass, target, type Uniforms } from "../glsl";
 import type { Actor, Stage } from "../stage";
@@ -376,6 +376,7 @@ export class Journey implements Actor {
       tu.uCore.value = core;
       tu.uTime.value = f.time;
       tu.uStreak.value = Math.abs(v) * 2.2;
+      tu.uTall.value = this.narrow;
       this.tunnel.look(tu.uTravel.value, tu.uMorph.value);
       mix("tint", tu.uTint.value);
     }
@@ -412,7 +413,7 @@ export class Journey implements Actor {
     const settled = range(s, 39.4, 41);
     cam.position.set(
       truck + this.look.x * 0.07 * settled * range(s, 41, 41.5) + Math.sin(t * 17) * 0.008 * shake,
-      drop + this.look.y * 0.05 * range(s, 41, 41.5) + Math.sin(t * 21 + 2) * 0.008 * shake,
+      drop + this.narrow * 0.76 * ease.inOut(range(s, 45.2, 46.3)) + this.look.y * 0.05 * range(s, 41, 41.5) + Math.sin(t * 21 + 2) * 0.008 * shake,
       pull,
     );
     cam.rotation.set(0, 0, at(C.room.tilt, s));

@@ -61,9 +61,9 @@ void main(){
 /** Three, and each one means something: the mark, the work, the invitation. */
 const LAYOUT: [cell: number, x: number, y: number, depth: number, size: number, angle: number, tallX: number, tallY: number][] = [
   // x and y are fractions of half the view; the last two are for a tall window
-  [6, 0.86, 0.64, 0.35, 0.24, 0.20, -0.74, -0.02],
-  [4, 0.93, -0.08, 0.40, 0.30, 0.14, 0.78, -0.20],
-  [5, 0.24, -0.46, 0.75, 0.25, 0.05, -0.70, -0.50],
+  [6, 0.86, 0.64, 0.35, 0.24, 0.20, 0.80, -0.10],
+  [4, 0.93, -0.08, 0.40, 0.30, 0.14, -0.80, -0.36],
+  [5, 0.24, -0.46, 0.75, 0.25, 0.05, 0.62, -0.80],
 ];
 
 export class Finale {

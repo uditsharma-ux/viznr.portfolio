@@ -8,6 +8,7 @@ import { Cards, Cloth, loadMedia } from "@/engine/gl/scenes/planes";
 import { Ribbon } from "@/engine/gl/scenes/ribbon";
 import { stage } from "@/engine/gl/stage";
 import { damp, ease, range, sample } from "@/engine/math";
+import { directFlagship } from "./flagship";
 import { directShot } from "./shot";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -103,6 +104,9 @@ export async function mountHome() {
 
   const journey = new Journey(s, { figure: body, rig, stickers: stickers.map, hall: hall.map });
   undo.push(s.add(journey), directShot(journey, cyan));
+  const flagship = directFlagship(s);
+  undo.push(flagship.stop);
+  void assets.track(flagship.ready, 190_000);
 
   await Promise.all([s.compile(hero.scene, hero.camera), s.compile(s.scene, s.camera), journey.warm()]);
   return () => undo.forEach((f) => f());

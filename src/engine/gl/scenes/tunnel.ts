@@ -190,16 +190,18 @@ const HANG: [cell: number, x: number, y: number, z: number, w: number, yaw: numb
 const FLOOR = -2.75;
 
 const HANG_VS = /* glsl */ `
-in vec3 position; in vec2 uv; in vec4 iAt, iCell; in vec3 iBox; uniform float uTravel, uTime, uMirror;
+in vec3 position; in vec2 uv; in vec4 iAt, iCell; in vec3 iBox; uniform float uTravel, uTime, uMirror, uTall;
 out vec2 vUv, vQ; out float vOn, vDist, vDeep; flat out vec2 vSize;
 void main(){
   float z = -(iAt.z - uTravel), far = -z;
   // dark and edge-on until you come near, then each one wakes and turns to face you
   float on = smoothstep(25., 13., far), seed = fract(iAt.z * 7.31);
   float a = iAt.w + (1. - on) * (seed > .5 ? 1.5 : -1.5);
-  vec3 p = vec3(position.x * iBox.x, position.y * iBox.y, 0.);
+  // in a tall window they hang closer together and stagger upwards
+  float k = mix(1., .66, uTall);
+  vec3 p = vec3(position.x * iBox.x * k, position.y * iBox.y * k, 0.);
   p.xz = rot(a) * p.xz;
-  p += vec3(iAt.x, iAt.y + sin(uTime * .5 + seed * 20.) * .05 + (1. - on) * (seed - .5) * 3., z);
+  p += vec3(iAt.x * mix(1., .40, uTall), iAt.y + uTall * (fract(iAt.z * 3.7) * 3.6 - .9) + sin(uTime * .5 + seed * 20.) * .05 + (1. - on) * (seed - .5) * 3., z);
   vDeep = 0.;
   if (uMirror > .5) { vDeep = p.y - (${FLOOR.toFixed(2)}); p.y = 2. * (${FLOOR.toFixed(2)}) - p.y; }
   vUv = iCell.xy + vec2(uv.x, 1. - uv.y) * iCell.zw; vUv.y = 1. - vUv.y; vQ = (uv - .5) * iBox.xy; vSize = iBox.xy; vOn = on; vDist = far;
@@ -282,7 +284,7 @@ export class Tunnel {
     const r = mulberry(21);
     const u: Uniforms = (this.u = {
       uTravel: { value: 0 }, uTwist: { value: 0 }, uMorph: { value: 0 }, uTime: { value: 0 }, uRings: { value: rings }, uPulse: { value: 0 }, uAhead: { value: 1 },
-      uPA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uPB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uSheet: { value: sheet }, uShow: { value: 1 }, uTint: { value: new THREE.Vector3(1, 1, 1) },
+      uPA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uPB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uSheet: { value: sheet }, uShow: { value: 1 }, uTall: { value: 0 }, uTint: { value: new THREE.Vector3(1, 1, 1) },
       uLight: { value: 1 }, uCore: { value: 0 }, uFar: { value: rings * SPACING }, uStreak: { value: 0 }, uBits: { value: 1 },
     });
 

@@ -1,5 +1,7 @@
+import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
 import { Go } from "@/components/Go";
+import { Flagship } from "@/components/home/Flagship";
 import { HomeScene } from "@/components/home/HomeScene";
 import { Reel } from "@/components/home/Reel";
 import { PageStart } from "@/components/PageStart";
@@ -9,12 +11,14 @@ import { about, profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { resumeHref } from "@/content/resume";
 
+const playfair = localFont({ src: "../fonts/playfair-display-latin-wght-normal.woff2", weight: "400 900", variable: "--font-playfair", display: "swap" });
+
 export default function Home() {
   return (
     <>
       <PageStart />
       <HomeScene />
-      <main id="main">
+      <main id="main" className={playfair.variable}>
         <section className="hero" aria-label="Introduction">
           <div className="hero__id">
             <p>{profile.name}</p>
@@ -52,6 +56,11 @@ export default function Home() {
             <Split as="h2" id="work-title" className="l" lines={["Featured work"]} />
             <Split as="p" className="label" fx="stagger" lines={["A selection of digital products,", "visual identities and interactive", "experiences I've designed and built."]} />
           </div>
+        </section>
+
+        <Flagship />
+
+        <section className="work work--more" aria-label="All featured projects">
           <div className="grid">
             {projects.map((p, i) => (
               <ProjectCard key={p.slug} project={p} wide={i === 0} />

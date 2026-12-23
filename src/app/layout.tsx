@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Header } from "@/components/Header";
 import { Shell } from "@/components/Shell";
-import { about, profile, SITE } from "@/content/profile";
+import { about, HERE, profile, SITE } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { resumeHref } from "@/content/resume";
 import "./globals.css";
@@ -17,7 +17,7 @@ const onest = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || SITE),
+  metadataBase: new URL(HERE),
   title: { default: profile.title, template: `%s | ${profile.brand}` },
   description: profile.description,
   alternates: { canonical: "/" },

@@ -31,7 +31,7 @@ const FS = /* glsl */ `
 ${STUDIO}
 ${ROOM}
 in vec3 vN, vP, vL, vLook; in float vAo; flat in int vId; flat in vec4 vQ; out vec4 o;
-uniform vec4 uBodies[COUNT]; uniform float uHues[COUNT]; uniform sampler2D uShadow; uniform mat4 uLight; uniform vec3 uSun; uniform float uFog, uTurn;
+uniform vec4 uBodies[COUNT]; uniform float uHues[COUNT]; uniform sampler2D uShadow; uniform mat4 uLight; uniform vec3 uSun; uniform float uFog, uTurn, uFar;
 const vec3 ARM[4] = vec3[4](vec3(.68200, .73135, 0.), vec3(-.68200, .73135, 0.), vec3(0., -.73135, .68200), vec3(0., -.73135, -.68200));
 float shadow(vec3 p, vec3 n){
   vec4 q = uLight * vec4(p + n * .035, 1.); vec3 c = q.xyz * .5 + .5;
@@ -134,7 +134,7 @@ void main(){
     float caustic = pow(sat(dot(t, uSun)), 6.) * sh;
     c = inside * stain * (1. - fr) + vec3(.012,.030,.55) * (caustic * 2.6 + max(-dot(n, uSun), 0.) * .22 * occ) + env * fr * 1.25 + vec3(.02,.05,.75) * pow(edge, 2.2) * .5 * occ;
   }
-  float depth = smoothstep(6.6, 12.8, length(cameraPosition - vP));
+  float depth = smoothstep(uFar - 2., uFar + 4.2, length(cameraPosition - vP));
   c = mix(c, room(gl_FragCoord.xy) * 1.15, depth * depth * uFog);
   o = vec4(c, 1.);
 }`;
@@ -229,6 +229,7 @@ export class Hero implements Actor {
       uFog: { value: 1 },
       uHues: { value: hues },
       uTurn: { value: 0 },
+      uFar: { value: 8.6 },
       uRes: { value: new THREE.Vector2(1, 1) },
       uTime: { value: 0 },
     }, { defines });
@@ -275,7 +276,11 @@ export class Hero implements Actor {
     const aspect = b.w / b.h;
     cam.aspect = aspect;
     // Portrait windows look in from further away so the cluster still reads.
-    const dist = aspect > 1.2 ? 8.6 : lerp(13.5, 8.6, clamp((aspect - 0.5) / 0.7));
+    // They also use a wider lens, so the nearest pieces loom.
+    const tall = 1 - clamp((aspect - 0.5) / 0.7);
+    const dist = lerp(8.6, 9.6, tall);
+    cam.fov = lerp(27, 41, tall);
+    this.mat.uniforms.uFar.value = dist;
     this.z = damp(this.z, lerp(dist * 0.46, dist, this.intro) - this.leave * 1.4, 4.5, f.dt);
     const p = engine.pointer;
     cam.position.set(p.sx * 0.9, p.sy * 0.55 + this.leave * 1.2, this.z);

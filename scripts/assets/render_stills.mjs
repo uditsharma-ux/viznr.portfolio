@@ -37,7 +37,7 @@ await Promise.all([
     if (!["tablet", "journey", "finale"].some(wants)) return;
     const p = await open("/", 1600, 900);
     if (wants("tablet")) { await at(p, "[data-goal]", 0.9); await step(p, 40); await shoot(p, "tablet", await inside(p, "[data-goal-tablet]", 34)); }
-    if (wants("journey")) { await at(p, "[data-goal]", 15.4); await step(p, 40); await shoot(p, "journey"); }
+    if (wants("journey")) { await at(p, "[data-goal]", 25.5); await step(p, 40); await shoot(p, "journey"); }
     if (wants("finale")) { await at(p, "[data-goal]", 46.6); await step(p, 90); await shoot(p, "finale"); }
     await p.close();
   })(),

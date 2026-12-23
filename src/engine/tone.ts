@@ -2,11 +2,11 @@ import { engine, ORDER } from "./engine";
 
 /**
  * Decides whether the header sits on something dark. Sections declare
- * [data-tone]; a controller can override the answer while a WebGL scene fills
- * the viewport.
+ * [data-tone]; controllers can override the answer while a WebGL scene fills the
+ * viewport; the first one with an opinion wins.
  */
 let zones: { top: number; bottom: number; dark: boolean }[] = [];
-let override: (() => boolean | null) | null = null;
+const overrides: (() => boolean | null)[] = [];
 let dark: boolean | null = null;
 
 function measure() {
@@ -18,7 +18,8 @@ function measure() {
 
 function update() {
   const line = engine.scroll.y + (engine.size.mobile ? 34 : 72);
-  let next = override?.() ?? null;
+  let next: boolean | null = null;
+  for (const fn of overrides) if ((next = fn()) !== null) break;
   if (next === null) {
     next = false;
     for (const z of zones) if (line >= z.top && line < z.bottom) next = z.dark;
@@ -44,8 +45,9 @@ export const refreshTone = () => {
 };
 /** Lets a scene answer instead. The returned function only undoes its own claim. */
 export const overrideTone = (fn: () => boolean | null) => {
-  override = fn;
+  overrides.push(fn);
   return () => {
-    if (override === fn) override = null;
+    const i = overrides.indexOf(fn);
+    if (i >= 0) overrides.splice(i, 1);
   };
 };

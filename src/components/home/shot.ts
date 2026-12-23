@@ -45,6 +45,7 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
 
   const m = new THREE.Matrix3();
   let shown = "";
+  let parked = false;
   const vis = (el: HTMLElement, on: boolean) => {
     const v = on ? "visible" : "hidden";
     if (el.style.visibility !== v) el.style.visibility = v;
@@ -52,12 +53,12 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
 
   const update = () => {
     const { w, h, mobile } = engine.size;
-    const s = (engine.scroll.y - top) / h;
-    if (journey) journey.s = s;
-    if (s < -1.2) {
-      if (ribbon) ribbon.visible = false;
-      return;
-    }
+    const now = (engine.scroll.y - top) / h;
+    if (journey) journey.s = now;
+    // Out of sight above: put everything back to its first frame once, then rest.
+    if (now < -1.2 && parked) return;
+    parked = now < -1.2;
+    const s = Math.max(now, -1.2);
 
     // The page glides to a stop with the tablet in the middle, then we fly in.
     const cx = tab.x + tab.w / 2;
@@ -92,7 +93,7 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
       Object.assign(journey.tablet, tab);
     }
     if (ribbon) {
-      ribbon.visible = p < 0.99;
+      ribbon.visible = p < 0.99 && !parked;
       ribbon.head = range(s, -0.42, 0.62) ** 0.9;
       ribbon.flow.copy(m);
     }
@@ -139,10 +140,11 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
         el.style.transform = `translate3d(0,${((1 - r) * 112 - o * 112).toFixed(2)}%,0)`;
       });
       sub.style.opacity = String(range(inn, 0.6, 0.95) * (1 - range(out, 0.35, 0.8)));
-      sub.style.transform = `translate3d(0,${((1 - ease.out3(range(inn, 0.6, 1))) * 24).toFixed(1)}px,0)`;
+      (sub.firstElementChild as HTMLElement).style.transform = `translate3d(0,${((1 - ease.out3(range(inn, 0.6, 1))) * 24).toFixed(1)}px,0)`;
     }
 
-    const pill = sample(F.button as Track, s);
+    // On a phone the button takes this corner over.
+    const pill = sample(F.button as Track, s) * (mobile ? 1 - range(s, 45.55, 45.9) : 1);
     vis(more, pill > 0.01);
     more.style.opacity = pill.toFixed(3);
 

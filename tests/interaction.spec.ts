@@ -96,6 +96,37 @@ test("the showreel plays, pauses, seeks, mutes and closes", async ({ page }) => 
   await expect(open).toBeFocused();
 });
 
+test("the flagship keeps the skirt from morning to night, and prices are the product's own", async ({ page }) => {
+  await open(page, "/");
+  const at = (t: number) =>
+    page.evaluate((k) => {
+      const g = document.querySelector<HTMLElement>("[data-lx]")!;
+      window.__vizrn.jump(g.getBoundingClientRect().top + scrollY + k * (g.offsetHeight - innerHeight));
+    }, t);
+  const seen = () => page.locator(".lx__piece").evaluateAll((all) => all.filter((e) => getComputedStyle(e).visibility === "visible").map((e) => (e as HTMLElement).dataset.id));
+  await at(0.41);
+  await step(page, 40);
+  await expect(page.locator("[data-lx-total]")).toHaveText("₹5,696");
+  await expect(page.locator("[data-lx-match]")).toHaveText("99");
+  expect(await seen()).toEqual(["g-maxi-skirt", "g-cardigan", "g-polo-shirt", "g-ballet-flats"]);
+
+  // the clock is the scroll: moving one moves the other
+  const before = await page.evaluate(() => scrollY);
+  await page.locator("#lx-hour").fill("1200");
+  await step(page, 40);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before + 400);
+  await expect(page.locator("[data-lx-clock]")).toHaveText("20:00");
+  await expect(page.locator("[data-lx-total]")).toHaveText("₹10,296");
+  await expect(page.locator("[data-lx-match]")).toHaveText("93");
+  expect(await seen()).toEqual(["g-maxi-skirt", "g-ballet-flats", "g-wool-coat", "g-silk-camisole"]);
+
+  await page.getByRole("button", { name: /^Swap the Silk Camisole/ }).click();
+  await step(page, 40);
+  await expect(page.locator(".lx__said")).toContainText("match");
+  expect(await seen()).not.toContain("g-silk-camisole");
+  expect(await seen()).toContain("g-maxi-skirt");
+});
+
 test("copying the email confirms it", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await live(page, "/contact", "&reduced");

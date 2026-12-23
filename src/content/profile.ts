@@ -1,5 +1,11 @@
 export const SITE = "https://vizrn.vercel.app";
 
+/**
+ * Where this copy is being served from. A preview answers for itself, so its
+ * links and share images never point at the live site.
+ */
+export const HERE = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : process.env.NEXT_PUBLIC_SITE_URL || SITE;
+
 export const profile = {
   name: "Udeet Kumar Sharma",
   brand: "VIZRN",

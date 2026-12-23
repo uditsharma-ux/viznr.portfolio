@@ -11,20 +11,20 @@ const pose = (page: Page) =>
       const c = getComputedStyle(el);
       return [r.x, r.y, r.width, r.height, Number(c.opacity)].map((v) => Math.round(v * 10) / 10);
     };
-    return { reel: at("[data-reel-media]"), flow: at("[data-goal-flow]"), tablet: at("[data-goal-tablet]"), lines: at(".lines__in"), end: at(".end__in") };
+    return { reel: at("[data-reel-media]"), flow: at("[data-goal-flow]"), tablet: at("[data-goal-tablet]"), said: at(".say--a"), then: at(".say--b"), last: at(".say--c"), skirt: at(".lx__piece[data-slot=bottom]"), top: at(".lx__piece[data-slot=top]"), end: at(".end__in"), light: getComputedStyle(document.querySelector(".lx__pin")!).color };
   });
 
 test("the page is as long as the shot it is cut to", async ({ page }) => {
   await open(page, "/");
   const screens = await page.evaluate(() => window.__vizrn.scroll.max / innerHeight);
-  expect(screens).toBeGreaterThan(50);
-  expect(screens).toBeLessThan(62);
+  expect(screens).toBeGreaterThan(56);
+  expect(screens).toBeLessThan(68);
 });
 
 test("scrolling back undoes scrolling forward", async ({ page }) => {
   await open(page, "/");
   const max = await page.evaluate(() => window.__vizrn.scroll.max);
-  const stops = [0, 0.03, 0.06, 0.11, 0.16, 0.3, 0.55, 0.8, 0.93].map((p) => Math.round(p * max));
+  const stops = [0, 0.03, 0.05, 0.085, 0.11, 0.13, 0.17, 0.32, 0.36, 0.4, 0.6, 0.8, 0.94].map((p) => Math.round(p * max));
   const down: unknown[] = [];
   for (const y of stops) {
     await jump(page, y);
