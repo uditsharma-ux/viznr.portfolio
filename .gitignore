@@ -48,3 +48,4 @@ __pycache__/
 .DS_Store
 !.env.example
 scripts/assets/showreel/score.wav
+AGENTS.md

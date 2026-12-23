@@ -46,13 +46,15 @@ void main(){
   float alive = hash11(iB.w * 91.7 + id * 3.1);
   float web = smoothstep(0., .5, uMorph);
   vec3 a = node(iA.x, iA.y, iB.y), b = node(iA.z, iA.w, iB.y);
-  float grow = iB.z > 1.5 ? smoothstep(alive * .7, alive * .7 + .3, uMorph) : iB.z > .5 ? mix(step(.24, alive), step(.5, alive), web) : 1.;
+  // Opened out, it is a cage: whole rings and a few spokes, with dark between them.
+  float loop = step(abs(iA.x - iA.z), .01) * step(.5, mod(id, 2.));
+  float grow = iB.z > 1.5 ? step(alive, .52) * smoothstep(alive * 1.2, alive * 1.2 + .3, uMorph) : iB.z > .5 ? mix(step(.24, alive), step(.86, alive), web) : 1. - loop * web;
   // loose ends: most members stop short of the joint
   float s0 = iB.z < .5 ? 0. : hash11(alive * 7.) * .18 * (1. - web), s1 = 1. - (iB.z < .5 ? 0. : hash11(alive * 13.) * .3 * (1. - web));
   vec3 A = mix(a, b, s0), B = mix(a, b, mix(s0, s1, grow));
   vec3 d = B - A; float L = max(length(d), 1e-4); d /= L;
   vec3 u = normalize(cross(d, abs(d.z) > .9 ? vec3(0., 1., 0.) : vec3(0., 0., 1.))), v = cross(d, u);
-  float w = iB.x * mix(1., .8, web) * step(.001, grow);
+  float w = iB.x * mix(1., .56, web) * step(.001, grow);
   vec3 p = mix(A, B, position.z + .5) + (u * position.x + v * position.y) * w;
   vN = u * normal.x + v * normal.y + d * normal.z; vP = p; vT = position.z + .5; vSeed = alive;
   vCorner = 1. - smoothstep(0., 1.6, abs(mod(iA.y + 2., 4.) - 2.));
@@ -61,7 +63,7 @@ void main(){
 
 const BEAM_FS = /* glsl */ `
 in vec3 vN, vP; in float vT, vSeed, vCorner; out vec4 o;
-uniform vec3 uA, uB, uTint; uniform float uLight, uCore, uFar, uTime;
+uniform vec3 uA, uB, uTint; uniform float uLight, uCore, uFar, uTime, uMorph;
 void main(){
   vec3 n = normalize(vN); float dist = -vP.z;
   // light runs along the four rails, so members near a corner catch it
@@ -72,14 +74,19 @@ void main(){
   lit *= .12 + .88 * pow(sat(dot(n, inward) * .5 + .5), 1.6);
   vec3 coreDir = normalize(vec3(0., 0., -34.) - vP);
   lit += mix(vec3(1.,.45,.62), vec3(.55,.75,1.), step(.7, vSeed)) * uCore * (.10 + 1.3 * sat(dot(n, coreDir))) * smoothstep(0., 34., dist) * 1.9;
-  lit += uCore * vec3(1.,.55,.7) * .22 * sat(dot(n, inward));
+  lit += uCore * vec3(1.,.55,.7) * .10 * sat(dot(n, inward));
+  // in the web a few members run hot, rose or ice, and the rest stay nearly black
+  float web = smoothstep(.3, .95, uMorph) * smoothstep(0., .5, uCore), pick = fract(vSeed * 23.7);
+  float pulse = smoothstep(.35, .8, noise(vec2(vT * 2.6 + vSeed * 40., uTime * .45)));
+  vec3 hot = pick < .58 ? vec3(1., .13, .34) : pick < .82 ? vec3(.30, .74, 1.) : vec3(1., .82, .95);
+  lit = mix(lit, lit * .34 + hot * (.22 + 5.5 * pow(fract(vSeed * 51.3), 5.) + 2.2 * pulse * fract(vSeed * 9.1)), web);
   float grain = (.62 + .38 * noise(vec2(vT * 21., vSeed * 100.))) * (.55 + .45 * smoothstep(.25, .45, noise(vec2(vT * 9., vSeed * 41.))));
   // faces turned to the axis catch the light, their sides stay in shadow
   float face = .30 + .70 * pow(sat(dot(n, inward)), .7);
   vec3 col = (uTint * .035 + lit * .42) * grain * face * uLight;
   col *= exp(-dist * mix(.052, .018, sat(uCore)));
   // the far end burns brighter as the web closes in on it
-  col += mix(vec3(1.,.30,.52), vec3(1.,.72,.86), sat(uCore * .6)) * uCore * pow(sat(dist / 46.), 1.7) * (.25 + .75 * grain) * 1.5;
+  col += mix(vec3(1.,.30,.52), vec3(1.,.72,.86), sat(uCore * .6)) * uCore * pow(sat(dist / 46.), 2.6) * (.12 + .88 * grain * grain) * 2.4;
   col *= smoothstep(.15, 1.6, dist);
   o = vec4(col, 1.);
 }`;
@@ -130,9 +137,24 @@ void main(){
   o = vec4(col, 1.);
 }`;
 
+// What burns at the far end. Members in front of it read as silhouettes.
+const CORE_VS = /* glsl */ `
+in vec3 position; in vec2 uv; out vec2 vUv; uniform float uCore;
+void main(){ vUv = uv * 2. - 1.; gl_Position = projectionMatrix * viewMatrix * vec4(position.xy * (9. + 3. * uCore + 3.2 * uCore * uCore), -(uFarZ), 1.); }`;
+const CORE_FS = /* glsl */ `
+in vec2 vUv; out vec4 o; uniform float uCore, uTime;
+void main(){
+  float r = length(vUv), a = atan(vUv.y, vUv.x);
+  float cell = .45 + .85 * noise(vec2(a * 5.5 + r * 6., r * 16. - uTime * 1.4)) * (.6 + .6 * noise(vUv * 34. + uTime * .2));
+  float body = smoothstep(.62, .12, r), halo = pow(sat(1. - r), 2.6);
+  vec3 c = mix(vec3(1., .20, .46), vec3(1., .86, .95), sat(body * (uCore * .42 + .12)));
+  o = vec4(c * uCore * (body * cell * 1.5 + halo * .45), 1.);
+}`;
+
 export class Tunnel {
   readonly group = new THREE.Group();
   readonly u: Uniforms;
+  readonly core: THREE.Mesh;
 
   constructor(rings: number, bits: number) {
     const r = mulberry(21);
@@ -199,7 +221,12 @@ export class Tunnel {
     const lights = new THREE.Mesh(h, material(BIT_VS, BIT_FS, u, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
     lights.frustumCulled = false;
     lights.renderOrder = 3;
-    this.group.add(beams, lights);
+    const far = (rings * SPACING * 0.82).toFixed(1);
+    const core = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material(CORE_VS.replace("uFarZ", far), CORE_FS, u, { blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+    core.frustumCulled = false;
+    core.renderOrder = 2;
+    this.core = core;
+    this.group.add(beams, core, lights);
   }
 
   dispose() {

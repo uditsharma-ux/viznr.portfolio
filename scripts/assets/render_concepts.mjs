@@ -53,9 +53,12 @@ void main(){
     }
     cam = false; if (inside) { inside = false; n = -n; }
     float c = clamp(-dot(rd, n), 0., 1.), F = .04 + .96 * pow(1. - c, 5.) * (1. - m.rough * .7);
-    if (m.metal > .5) { vec3 hv = lobe(n, max(m.rough, .02), h.yz); rd = reflect(rd, hv); T *= mix(m.alb, vec3(1.), pow(1. - c, 5.)); if (dot(rd, n) < 0.) break; }
-    else if (h.x < F) { vec3 hv = lobe(n, max(m.rough, .015), h.yz); rd = reflect(rd, hv); if (dot(rd, n) < 0.) break; }
-    else { rd = lobe(n, 1., h.yz); rd = basis(n) * vec3(cos(6.2832 * h.y) * sqrt(h.z), sin(6.2832 * h.y) * sqrt(h.z), sqrt(1. - h.z)); T *= m.alb; }
+    // Lit glass: the picture is emitted, so the reflection can be followed every time instead of by chance.
+    if (m.metal > 1.5) { T *= F * .3; rd = reflect(rd, n); }
+    else if (m.metal > .5) { vec3 hv = lobe(n, max(m.rough, .02), h.yz); rd = reflect(rd, hv); T *= mix(m.alb, vec3(1.), pow(1. - c, 5.)); if (dot(rd, n) < 0.) break; }
+    // The first surface the camera sees splits its samples evenly between gloss and paint, then reweights.
+    else if (h.x < (b == 0 ? .5 : F)) { if (b == 0) T *= F / .5; vec3 hv = lobe(n, max(m.rough, .015), h.yz); rd = reflect(rd, hv); if (dot(rd, n) < 0.) break; }
+    else { if (b == 0) T *= (1. - F) / .5; rd = lobe(n, 1., h.yz); rd = basis(n) * vec3(cos(6.2832 * h.y) * sqrt(h.z), sin(6.2832 * h.y) * sqrt(h.z), sqrt(1. - h.z)); T *= m.alb; }
     ro = p + n * .003; float k = max(T.x, max(T.y, T.z)); if (b > 3) { if (rnd().x > k) break; T /= k; }
   }
   o = vec4(min(L, vec3(12.)), 1.);

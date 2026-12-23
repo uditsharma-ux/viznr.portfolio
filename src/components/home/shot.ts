@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { engine, ORDER, type Frame } from "@/engine/engine";
+import { engine, ORDER } from "@/engine/engine";
 import type { Journey } from "@/engine/gl/scenes/journey";
 import type { Ribbon } from "@/engine/gl/scenes/ribbon";
 import { ease, lerp, range, sample } from "@/engine/math";
@@ -60,7 +60,7 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
     if (el.style.visibility !== v) el.style.visibility = v;
   };
 
-  const update = (_: Frame) => {
+  const update = () => {
     const { w, h, mobile } = engine.size;
     const s = (engine.scroll.y - top) / h;
     if (journey) journey.s = s;

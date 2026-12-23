@@ -239,9 +239,9 @@ export class AboutWorld implements Actor {
     L.uKeyDir.value.set(0.15, 0.35, -0.95).normalize();
     L.uKey.value.set(1.5, 1.7, 2.3).multiplyScalar(light * 0.9);
     L.uRimDir.value.set(0.8, 0.3, -0.5).normalize();
-    L.uRim.value.set(0.5, 0.7, 1.7).multiplyScalar(0.15 + light * 0.9);
+    L.uRim.value.set(0.5, 0.7, 1.7).multiplyScalar(0.55 + light * 0.6);
     L.uRim2Dir.value.set(-0.8, 0.3, -0.5).normalize();
-    L.uRim2.value.set(0.5, 0.7, 1.7).multiplyScalar(0.15 + light * 0.9);
+    L.uRim2.value.set(0.5, 0.7, 1.7).multiplyScalar(0.55 + light * 0.6);
     L.uSky.value.set(0.012, 0.018, 0.06);
     L.uGround.value.set(0.004, 0.006, 0.03);
     L.uEnv.value = 0.12;

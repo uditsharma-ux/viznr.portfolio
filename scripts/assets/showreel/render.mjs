@@ -42,9 +42,9 @@ await Promise.all(Array.from({ length: WORKERS }, async (_, w) => {
 const track = join(here, "score.wav");
 const audio = existsSync(track) ? ["-i", track] : [];
 ff("-framerate", String(FPS), "-i", join(tmp, "%04d.jpg"), ...audio, "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", ...(audio.length ? ["-c:a", "aac", "-b:a", "160k", "-shortest"] : []), "-movflags", "+faststart", join(out, "design-in-motion.mp4"));
-// The page background gets a short cut without titles.
-const cuts = [[3.9, 6.6], [10, 12.6], [15.9, 17.4], [18.9, 21.9], [22.9, 24.9], [27.2, 29.6]];
+// The page background gets a short loop of the deeper-coloured shots, so white type stays readable on top.
+const cuts = [[5.3, 7], [9.5, 12.3], [18.9, 22], [22.95, 24.9], [25.9, 27], [28, 29.5]];
 const graph = cuts.map(([a, b], i) => `[0:v]trim=${a}:${b},setpts=PTS-STARTPTS[c${i}]`).join(";") + ";" + cuts.map((_, i) => `[c${i}]`).join("") + `concat=n=${cuts.length}:v=1,scale=1120:-2[v]`;
 ff("-i", join(out, "design-in-motion.mp4"), "-filter_complex", graph, "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(out, "preview.mp4"));
-ff("-i", name(Math.round(3.9 * FPS)), "-c:v", "libwebp", "-quality", "86", join(out, "poster.webp"));
+ff("-i", name(Math.round(6.3 * FPS)), "-c:v", "libwebp", "-quality", "86", join(out, "poster.webp"));
 rmSync(tmp, { recursive: true });

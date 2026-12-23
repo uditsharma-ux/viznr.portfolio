@@ -11,14 +11,15 @@ export function Reel() {
       <div className="reel__sticky">
         <div className="reel__media" data-reel-media>
           <Crosses fx="none" />
-          <button type="button" className="reel__btn" data-reel-btn onClick={() => setOpen(true)} aria-label="Play the showreel, Design in motion">
-            <span aria-hidden="true">Play</span>
+          <button type="button" className="reel__btn" data-reel-btn onClick={() => setOpen(true)}>
+            <span>Play</span>{" "}
             <span className="play" aria-hidden="true">
               <svg viewBox="0 0 12 14" fill="currentColor">
                 <path d="M0 0v14l12-7z" />
               </svg>
             </span>
-            <span aria-hidden="true">Reel</span>
+            <span>Reel</span>
+            <span className="sr">, Design in motion</span>
           </button>
           <Crosses fx="none" />
         </div>

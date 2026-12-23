@@ -39,7 +39,7 @@
     --half: var(--margin);
     --pad: 30px;
     --body: 16px;
-    --h-xl: 20vw;
+    --h-xl: 17.2vw;
     --h-l: 15vw;
     --h-card: 24px;
     --radius: 14px;
@@ -196,6 +196,7 @@ noscript .loader, .no-js .loader { display: none; }
   .hero__id { position: static; order: 1; max-width: none; margin-top: 12px; font-size: 13px; }
   .hero__box { order: 2; }
   .hero__row { order: 3; }
+  .hero__row .cross:nth-child(n + 2):nth-last-child(n + 2) { visibility: hidden; }
 }
 @media (max-width: 1100px) and (max-height: 520px) {
   .hero { min-height: 0; padding-top: 16px; }
@@ -229,6 +230,7 @@ noscript .loader, .no-js .loader { display: none; }
 .no-gl .reel__thumb { background: url("/work/reel/poster.webp") center / cover; }
 @media (max-width: 811px) {
   .reel { padding-top: 24vw; }
+  .reel__title { font-size: 11.4vw; }
   .reel__grid { padding-top: 34px; min-height: 0; }
   .reel__copy { margin: 0; max-width: none; }
   .reel__copy .pill { margin-top: 26px; }
@@ -269,6 +271,7 @@ noscript .loader, .no-js .loader { display: none; }
   .work__head p { width: 74vw; margin-top: 22px; }
   .grid { grid-template-columns: 1fr; gap: 46px; }
   .card .card__media, .card--wide .card__media { aspect-ratio: 360 / 250; }
+  .card .card__media[data-fit] { aspect-ratio: 16 / 9; }
   .work__all { padding: 60px 0 40px; }
 }
 
@@ -285,12 +288,12 @@ noscript .loader, .no-js .loader { display: none; }
 .lines p { display: flex; justify-content: center; white-space: nowrap; }
 .lines span { display: block; margin-inline: 0.14em; will-change: transform; }
 @media (max-width: 811px) {
-  .goal__title { top: 22vh; font-size: 16vw; }
+  .goal__title { top: 22vh; font-size: 11.2vw; }
   /* On a phone the tablet comes last, so the shot starts where reading ends. */
-  .goal__copy { left: var(--margin); width: auto; right: 12vw; top: calc(22vh + 62vw); }
-  .goal__tablet { top: calc(22vh + 62vw + 400px); width: calc(100vw - 2 * var(--margin)); }
-  .goal__flow { height: calc(22vh + 150vw + 420px); }
-  .lines { font-size: 7.4vw; }
+  .goal__copy { left: var(--margin); width: auto; right: 12vw; top: calc(22vh + 46vw); }
+  .goal__tablet { top: calc(22vh + 46vw + 330px); width: calc(100vw - 2 * var(--margin)); }
+  .goal__flow { height: calc(22vh + 134vw + 350px); }
+  .lines { font-size: 5.3vw; }
 }
 
 /* Home: finale ---------------------------------------------------------- */
@@ -312,7 +315,7 @@ noscript .loader, .no-js .loader { display: none; }
 .more > span { margin: 0; }
 .more svg { width: 12px; height: 14px; animation: nudge 1.6s var(--ease) infinite; }
 @keyframes nudge { 0%, 20% { transform: translateY(-3px); } 60%, 100% { transform: translateY(4px); } }
-@media (max-width: 811px) { .end__title { font-size: 17.6vw; } .end__crosses { inset: 30vh 8vw; } }
+@media (max-width: 811px) { .end__title { font-size: 11.4vw; } .end__sub { max-width: 74vw; margin-inline: auto; line-height: 1.45; } .end__crosses { inset: 30vh 8vw; } }
 
 /* Footer ---------------------------------------------------------------- */
 .foot { position: relative; background: var(--sheet); color: #000; padding: clamp(110px, 21vh, 230px) var(--margin) 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
@@ -340,6 +343,7 @@ noscript .loader, .no-js .loader { display: none; }
 .next .crosses { margin-top: 3.4vw; }
 @media (max-width: 811px) {
   .foot { padding-top: 90px; min-height: 0; }
+  .foot__cols h2 { font-size: min(6.3vw, 44px); }
   .foot__cols { grid-template-columns: 1fr 1fr; gap: 44px 20px; }
   .foot__cols > :last-child { grid-column: 1 / -1; grid-row: 1; }
   .foot__cols a:not(.pill), .foot__cols button.txt { padding-block: 5px; }
@@ -374,7 +378,9 @@ noscript .loader, .no-js .loader { display: none; }
 .is-static .goal__flow { position: relative; height: calc(32vh + 31vw + 40vw); }
 .is-static .lines { position: relative; inset: auto; visibility: visible; background: #000 url("/stills/journey.webp") center / cover; min-height: 100vh; }
 .is-static .lines__in { transform: translateY(-50%); }
-.is-static .reel__stage { height: 100vh; }
+.is-static .reel__stage { height: 100vh; margin-top: 0; }
+.is-static .reel__thumb { display: none; }
+.is-static .reel__grid { min-height: 0; padding-bottom: 5vw; }
 .is-static .end { height: 100vh; margin-bottom: 0; background: #000 url("/stills/finale.webp") center / cover; }
 .is-static .more { display: none; }
 @media (max-width: 811px) { .is-static .goal__flow { height: calc(22vh + 158vw + 420px); } }

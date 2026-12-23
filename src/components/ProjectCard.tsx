@@ -6,9 +6,9 @@ import { Arrow } from "./Text";
 export function ProjectCard({ project: p, wide = false }: { project: Project; wide?: boolean }) {
   const meta = p.disciplines.join(" • ");
   return (
-    <Go href={`/projects/${p.slug}`} className={`card${wide ? " card--wide" : ""}`} data-card={p.slug} aria-label={`${p.name}. ${p.purpose}`}>
+    <Go href={`/projects/${p.slug}`} className={`card${wide ? " card--wide" : ""}`} data-card={p.slug}>
       <div className="card__media" data-media={p.cover} data-fit={p.slug === "linguistics" ? "exact" : undefined} data-film={p.slug === "linguistics" ? "/work/linguistics/film.mp4" : undefined}>
-        <Image src={p.cover} alt={p.coverAlt} width={1600} height={1000} sizes={wide ? "90vw" : "(max-width: 811px) 92vw, 45vw"} />
+        <Image src={p.cover} alt="" width={1600} height={1000} sizes={wide ? "90vw" : "(max-width: 811px) 92vw, 45vw"} />
       </div>
       <div className="card__meta">
         <span data-fx="scramble">

@@ -207,7 +207,7 @@ Mat shade(vec3 p, vec3 n, float id){
     vec3 q = PR * (p - PC);
     if (q.z > .044 && abs(q.x) < .432 && abs(q.y) < .942) {
       vec2 uv = q.xy / vec2(.864, 1.884) + .5; vec3 t = textureLod(uTex, uv, 0.).rgb;
-      Mat m = mat0(vec3(.01), .05); m.emit = pow(t, vec3(2.2)) * .92; return m;
+      Mat m = mat0(vec3(.01), .05); m.emit = pow(t, vec3(2.2)) * .96; m.metal = 2.; return m;
     }
     return mat0(vec3(.02, .016, .03), .22);
   }
