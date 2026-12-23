@@ -4,22 +4,21 @@ This repository, `port`, is connected to its own Vercel project, `viznr`.
 
 | Address | Serves |
 | --- | --- |
-| https://viznr.vercel.app | The branch `art-direction` until the step below is done, then `main` |
-| https://vizrn-v2.vercel.app | The branch `main`, which is production |
+| https://viznr.vercel.app | The branch `main`, which is production |
+| https://vizrn-v2.vercel.app | The same. It is the first address of this project, under the old spelling |
 | `viznr-git-<branch>-linguistic4.vercel.app` | Any other branch, on every push |
 
-`art-direction` was merged into `main` in December 2026, so both addresses show the same site.
+`art-direction` was merged into `main` in December 2026.
 
 All of them are open without a login, so that they can be tried on any device. To close them, turn on Vercel Authentication under Project, Settings, Deployment Protection.
 
 The original portfolio is a different Vercel project, `vizrn`, built from the repository `portfolio`. It keeps its own address, https://vizrn.vercel.app, and has not been touched.
 
-## One step left: point the new address at `main`
+## Change the site
 
-1. In the project `viznr`, open **Settings, Domains** and edit `viznr.vercel.app`.
-2. Connect it to **Production** in place of the branch `art-direction`.
+Push to a branch, look at its preview, then merge it into `main`. Every push to `main` goes live at the addresses above.
 
-Until then, a push to `main` alone reaches only `vizrn-v2.vercel.app`. Afterwards, `vizrn-v2.vercel.app` can be redirected to the new address on the same page.
+To retire the old spelling, open **Settings, Domains** in the project and redirect `vizrn-v2.vercel.app` to `viznr.vercel.app`.
 
 To go back, the branch `checkpoint/vizrn-2.0` holds the version before the art direction pass. It was made under the old spelling and keeps it.
 
