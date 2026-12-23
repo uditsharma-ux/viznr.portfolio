@@ -40,13 +40,16 @@ const person = {
   sameAs: profile.links.map((l) => l.href),
 };
 
+/** Choices the first paint depends on: whether scripts run, and whether project pages travel sideways. */
+const FIRST_PAINT = `(function(d){d.classList.remove("no-js");d.classList.toggle("is-wide",d.clientWidth>=812&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&]reduced/.test(location.search))})(document.documentElement)`;
+
 const curtains = Object.fromEntries(projects.map((p) => [`data-bg${p.slug}`, p.theme.bg]));
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${onest.variable} no-js`} suppressHydrationWarning {...curtains}>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.remove('no-js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
         <a className="skip" href="#main">
           Skip to content

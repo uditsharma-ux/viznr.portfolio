@@ -20,10 +20,29 @@ export const routes = ["/", "/about", "/projects", "/projects/linguistics", "/pr
 export async function open(page: Page, path: string, query = "") {
   await page.goto(`${path}?qa&q=low&dpr=1${query}`);
   await page.waitForFunction(() => window.__vizrn?.started);
-  for (let i = 0; i < 300 && (await page.locator(".loader").count()); i++) {
+  const limit = Date.now() + 60_000;
+  while (await page.locator(".loader").count()) {
+    if (Date.now() > limit) throw new Error(`The loader never left ${path}`);
     await step(page, 6, 1 / 20);
     await page.waitForTimeout(25);
   }
+  // The header arrives and the page unlocks just after the loader has gone.
+  await page.waitForFunction(() => !document.documentElement.classList.contains("is-locked"));
+  await step(page, 60);
+}
+
+/** Clicks once nothing, such as the curtain between pages, is lying on top. */
+export async function press(page: Page, selector: string) {
+  await until(page, () =>
+    page.evaluate((s) => {
+      const el = document.querySelector(s)!;
+      const r = el.getBoundingClientRect();
+      const x = Math.min(innerWidth - 2, Math.max(2, r.x + r.width / 2));
+      const y = Math.min(innerHeight - 2, Math.max(2, r.y + r.height / 2));
+      return el.contains(document.elementFromPoint(x, y));
+    }, selector),
+  );
+  await page.locator(selector).first().click();
 }
 
 export const step = (page: Page, frames: number, dt = 1 / 30) =>

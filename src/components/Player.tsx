@@ -17,6 +17,7 @@ export function Player({ src, poster, title, onClose }: { src: string; poster: s
   useEffect(() => {
     const d = dialog.current!;
     const v = video.current!;
+    const from = document.activeElement as HTMLElement | null;
     d.showModal();
     engine.lock("reel");
     // Browsers that refuse audible autoplay still start the film, muted.
@@ -39,6 +40,7 @@ export function Player({ src, poster, title, onClose }: { src: string; poster: s
       d.removeEventListener("pointermove", wake);
       d.removeEventListener("keydown", wake);
       engine.unlock("reel");
+      from?.focus({ preventScroll: true });
     };
   }, []);
 
@@ -49,7 +51,7 @@ export function Player({ src, poster, title, onClose }: { src: string; poster: s
   };
 
   return (
-    <dialog ref={dialog} className={`player${idle ? " is-idle" : ""}`} aria-label={`${title}, showreel`} data-native-scroll onClose={onClose} onCancel={onClose}>
+    <dialog ref={dialog} className={`player${idle ? " is-idle" : ""}`} aria-label={`${title}, showreel`} data-native-scroll onClose={onClose}>
       <video
         ref={video}
         src={src}

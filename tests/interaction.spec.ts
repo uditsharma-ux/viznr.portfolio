@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { live, open, step, until } from "./helpers";
+import { live, open, press, step, until } from "./helpers";
 
 test("the menu opens, traps focus, closes on Escape and keeps the scroll position", async ({ page }) => {
   await open(page, "/projects");
@@ -55,7 +55,7 @@ test("reaching the end does not change page; pushing on does, and it can be clic
   await step(page, 60);
   await page.evaluate(() => window.__vizrn.jump(window.__vizrn.scroll.max));
   await step(page, 60);
-  await page.locator(".next a, a.next").first().click();
+  await press(page, ".next a, a.next");
   await until(page, async () => page.url().includes("/projects/linguistics"));
 });
 

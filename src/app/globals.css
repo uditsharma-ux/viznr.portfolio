@@ -202,6 +202,7 @@ noscript .loader, .no-js .loader { display: none; }
   .hero { min-height: 0; padding-top: 16px; }
   .hero__title { font-size: 19px; margin-left: 24vw; width: 40vw; min-height: 0; }
   .hero__box { margin-top: 12px; }
+  .hero__id { top: auto; bottom: 66px; left: calc(var(--margin) + 18px); max-width: 40vw; color: #fff; z-index: 1; pointer-events: none; }
   .header__logo { top: 20px; }
   .header__right { top: 12px; }
 }
@@ -356,7 +357,7 @@ noscript .loader, .no-js .loader { display: none; }
 }
 
 /* Showreel dialog ------------------------------------------------------- */
-.player { position: fixed; inset: 0; z-index: var(--z-reel); background: #000; color: #fff; --focus: #fff; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; }
+.player { pointer-events: auto; position: fixed; inset: 0; z-index: var(--z-reel); background: #000; color: #fff; --focus: #fff; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; }
 .player::backdrop { background: #000; }
 .player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .player__top, .player__bar { position: absolute; left: var(--margin); right: var(--margin); display: flex; align-items: center; justify-content: space-between; gap: 18px; transition: opacity 0.4s; }

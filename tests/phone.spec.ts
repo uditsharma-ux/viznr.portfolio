@@ -19,6 +19,6 @@ test("the menu fills the phone, locks the page and lets go", async ({ page }) =>
 
 test("sideways sections stack on a phone", async ({ page }) => {
   await open(page, "/projects/claris");
-  await expect(page.locator(".h.is-h")).toHaveCount(0);
+  await expect(page.locator("html.is-wide")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

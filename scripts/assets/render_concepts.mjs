@@ -12,7 +12,7 @@ const here = new URL(".", import.meta.url).pathname;
 const out = join(here, "../../public/work");
 const font = readFileSync(join(here, "../../src/fonts/Onest-latin-variable.woff2")).toString("base64");
 // Diffuse studio light needs more smoothing than clear glass.
-const strength = { fizzo: 4, claris: 2.2, visionx: 10, moodtune: 5 };
+const strength = { fizzo: 10, claris: 2.2, visionx: 10, moodtune: 12 };
 const names = ["fizzo", "claris", "visionx", "moodtune"];
 const [only, view, spp = "72", scale = "1"] = process.argv.slice(2);
 

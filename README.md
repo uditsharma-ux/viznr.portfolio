@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VIZRN
 
-## Getting Started
+An immersive interactive portfolio by Udeet Kumar Sharma, combining product design, creative development, real-time 3D and motion design.
 
-First, run the development server:
+![Interlocking black, cobalt and grey forms beside the name Udeet Kumar Sharma](public/og.jpg)
+
+## What is in it
+
+- **One continuous shot.** The home page is about fifty windows long. Scrolling moves a single camera from a tablet on the page into open space, down a tunnel, through a corridor, out of a breaking monitor and onto the contact line. Scroll back and it plays in reverse, glass included.
+- **Five projects**, with LINGUISTICS first: a fourteen-part case study and a working "One skirt. Two plans." demo.
+- **About, Projects, Experience, Certification and Contact**, joined end to end: keep scrolling at the bottom of a page to go on to the next.
+- **A showreel** made for this site, with its own score and full playback controls.
+- **Sound**, synthesised in the browser and off until asked for.
+- **A complete site without any of that.** With reduced motion, without WebGL or without JavaScript, every word and link is still there.
+
+Some project images are concept renders made for this site, and say so in their captions. [docs/asset-inventory.md](docs/asset-inventory.md) lists every substitution and how to replace it.
+
+## Stack
+
+Next.js 16 (App Router, fully static), React 19, TypeScript, three.js, GSAP, Lenis, hand-written GLSL, Web Audio, plain CSS, Playwright and axe.
+
+React Three Fiber and Drei are not used. The whole site runs from one frame loop that Lenis, GSAP and WebGL are stepped from by hand, and a second scheduler would have been in the way. No physics or post-processing library is used either; what the site needs is in `src/engine`.
+
+## Run it
+
+Needs Node 22 or newer.
+
+```bash
+npm ci
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Serves the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript |
+| `npm test` | Playwright, against a production build. Run `npm run build` first, and `npx playwright install chromium` once |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+There is one optional environment variable, described in [.env.example](.env.example). There are no secrets.
 
-## Learn More
+Useful query strings while working: `?q=high`, `?q=medium` or `?q=low` fixes the quality tier, `?reduced` turns motion off and `?nowebgl` turns WebGL off.
 
-To learn more about Next.js, take a look at the following resources:
+## Where things are
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/          Routes, metadata, styles
+  components/   Page sections and the scenes that belong to them
+  content/      All text, projects and the LINGUISTICS demo data
+  engine/       Frame loop, scrolling, navigation, sound, DOM motion
+    gl/         Renderer, bloom, pointer wake
+      scenes/   Hero, figure, tablet, tunnel, corridor, monitor, finale
+  motion/       Timeline and camera keys, as data
+  fonts/        Self-hosted fonts and their licences
+public/         Models, textures, stills, project media
+scripts/        Sources that generate the art, and the measuring scripts
+tests/          Playwright
+docs/           Analysis, motion, materials, assets, QA, deployment
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To change words, edit `src/content`. To add the résumé, save it as `public/Udeet_Kumar_Sharma_Resume.pdf` and rebuild.
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The site is ready for Vercel: import the repository and accept the defaults. Details, and how to try it without touching the current site, are in [docs/deployment.md](docs/deployment.md).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documents
+
+- [Reference analysis](docs/reference-analysis.md): what was studied, observed and inferred
+- [Motion map](docs/motion-map.md), with the keys in [motion-timeline.json](src/motion/motion-timeline.json) and [camera-paths.json](src/motion/camera-paths.json)
+- [Transition map](docs/transition-map.md)
+- [Material library](docs/material-library.md)
+- [Asset inventory](docs/asset-inventory.md)
+- [QA report](docs/qa-report.md)
+- [Deployment](docs/deployment.md)
+
+## Credits
+
+Design, writing and projects: Udeet Kumar Sharma. 3D models, shaders, stickers, showreel, score and sound were made for this site; their sources are in `scripts` and `src/engine`.
+
+Onest and Playfair Display are used under the SIL Open Font License 1.1. The composition and pacing study lusion.co; none of its code or assets are used.
+
+## Author
+
+Udeet Kumar Sharma, Product Designer & Creative Technologist, Delhi, India
+
+- [LinkedIn](https://www.linkedin.com/in/udeetkumarux/)
+- [Behance](https://www.behance.net/udeetsharma)
+- [GitHub](https://github.com/uditsharma-ux)
+
+No open-source licence has been chosen, so ordinary copyright applies to the code, design, writing and project work.

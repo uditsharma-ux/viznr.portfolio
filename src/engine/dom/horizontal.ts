@@ -31,7 +31,8 @@ export class Horizontal {
     const w = document.documentElement.clientWidth;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || engine.prefs.reduced;
     this.active = w >= 812 && !reduced;
-    this.root.classList.toggle("is-h", this.active);
+    // The script at the top of the page makes the same choice before the first paint.
+    document.documentElement.classList.toggle("is-wide", this.active);
     if (!this.active) {
       this.x = this.travel = 0;
       this.track.style.transform = this.root.style.height = "";
