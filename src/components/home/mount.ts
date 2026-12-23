@@ -22,12 +22,10 @@ export async function mountHome() {
   if (!s || engine.prefs.staticMode) return () => undo.forEach((f) => f());
 
   const small = s.tier !== "high";
-  const [vee, body, rig, stickers, hall] = await Promise.all([
+  const [vee, body, rig] = await Promise.all([
     assets.mesh(small ? "vee-lite" : "vee", small ? 88760 : 277016),
     assets.mesh(small ? "figure-lite" : "figure", small ? 591944 : 1531916),
     assets.bytes("/models/figure-rig.json", 600).then((b) => JSON.parse(new TextDecoder().decode(b)) as Rig),
-    assets.track(loadMedia("/textures/stickers.webp"), 96000),
-    assets.track(loadMedia("/textures/hall.webp"), 254000),
   ]);
 
   const heroBox = new Track($("[data-hero]"));
@@ -102,11 +100,22 @@ export async function mountHome() {
     s.add(new Cards(s, [...document.querySelectorAll<HTMLElement>("[data-media]")])),
   );
 
-  const journey = new Journey(s, { figure: body, rig, stickers: stickers.map, hall: hall.map });
+  const journey = new Journey(s, { figure: body, rig });
   undo.push(s.add(journey), directShot(journey, cyan));
   const flagship = directFlagship(s);
   undo.push(flagship.stop);
-  void assets.track(flagship.ready, 190_000);
+  // Everything below the fold comes once the page is open, in the order it is reached.
+  let gone = false;
+  undo.push(
+    () => (gone = true),
+    engine.on("ready", async () => {
+      await flagship.fetch();
+      for (const k of ["hall", "stickers"] as const) {
+        const m = await loadMedia(`/textures/${k}.webp`).catch(() => null);
+        if (m && !gone) journey.dress({ [k]: m.map });
+      }
+    }),
+  );
 
   await Promise.all([s.compile(hero.scene, hero.camera), s.compile(s.scene, s.camera), journey.warm()]);
   return () => undo.forEach((f) => f());

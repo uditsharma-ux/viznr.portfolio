@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { jump, open, step } from "./helpers";
+import { jump, live, open, step } from "./helpers";
 
 /** Everything the scroll position decides on the home page, as numbers. */
 const pose = (page: Page) =>
@@ -62,13 +62,19 @@ test("the wheel eases the page, and a throw to the end and back survives", async
   expect(errors).toEqual([]);
 });
 
+// Runs live and without WebGL. A browser drops scroll keys on any page whose frames take a quarter of a
+// second, which is what software rendering costs, so this looks at the page and not at the machine.
 test("keyboard scrolling and in-page links still work", async ({ page }) => {
-  await open(page, "/about");
+  await live(page, "/about", "&nowebgl");
+  const y = () => page.evaluate(() => window.__vizrn.scroll.progress);
+  // Let the glide finish before the next key, as a person would.
+  const settled = (to: number) => expect.poll(async () => [await y(), (await page.waitForTimeout(250), await y())]).toEqual([to, to]);
   await page.keyboard.press("End");
-  await step(page, 90);
-  await expect.poll(() => page.evaluate(() => (window.__vizrn.step(1 / 30), window.__vizrn.scroll.progress))).toBeGreaterThan(0.98);
-  await open(page, "/about");
-  await page.goto("/about?qa&q=low#experience");
-  await page.waitForFunction(() => window.__vizrn?.started);
-  await expect.poll(() => page.evaluate(() => (window.__vizrn.step(1 / 30), window.__vizrn.scroll.y))).toBeGreaterThan(2000);
+  await settled(1);
+  await page.keyboard.press("Home");
+  await settled(0);
+  await page.keyboard.press("Space");
+  await expect.poll(y).toBeGreaterThan(0.03);
+  await page.goto("/about?nowebgl#experience");
+  await expect.poll(() => page.evaluate(() => window.__vizrn?.scroll.y ?? 0), { timeout: 40_000 }).toBeGreaterThan(2000);
 });

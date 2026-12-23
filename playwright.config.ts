@@ -13,7 +13,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: process.env.CI ? 2 : 3,
   reporter: [["list"]],
-  use: { baseURL: BASE ?? `http://localhost:${PORT}`, launchOptions: { args: gl } },
+  use: { baseURL: BASE ?? `http://localhost:${PORT}`, launchOptions: { args: gl }, proxy: BASE && process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined },
   webServer: BASE ? undefined : { command: `npm run start -- -p ${PORT}`, port: PORT, reuseExistingServer: true, timeout: 30_000 },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 720 } }, testIgnore: /phone/ },

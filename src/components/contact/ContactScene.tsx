@@ -34,7 +34,7 @@ export function ContactScene() {
         assets.track(loadMedia("/textures/stickers.webp"), 96000),
       ]);
       if (dead) return;
-      journey = new Journey(s, { figure: body, rig, stickers: stickers.map, hall: stickers.map });
+      journey = new Journey(s, { figure: body, rig, stickers: stickers.map });
       journey.s = 45.45;
       journey.zoom = 1;
       undo.push(s.add(journey));

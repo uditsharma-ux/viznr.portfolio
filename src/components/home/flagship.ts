@@ -186,10 +186,9 @@ export function directFlagship(s: Stage) {
   });
   const off = engine.add(update, ORDER.dom + 1);
   const remove = s.add(room);
-  /** The first pieces, so nothing pops in when the reader gets here. */
-  const ready = Promise.allSettled([...pieces].map((el) => loadCut(el.dataset.src!)));
   return {
-    ready,
+    /** Gets the first pieces in and onto the graphics card before the reader arrives. */
+    fetch: () => Promise.allSettled([...pieces].map((el) => loadCut(el.dataset.src!).then((c) => s.renderer.initTexture(c.map)))),
     stop() {
       off();
       offSize();

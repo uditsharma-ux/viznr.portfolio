@@ -128,6 +128,8 @@ class Piece {
   private flip = 0;
   private x = 0;
   private pull = 0;
+  /** A piece that arrives late fades in; one that was ready is simply there. */
+  private here = 0;
   aspect = 0.6;
 
   constructor(scene: THREE.Scene, shared: Uniforms, plane: THREE.PlaneGeometry, seed: number) {
@@ -151,6 +153,7 @@ class Piece {
       if (got && !this.cut) {
         this.cut = got;
         this.u.uMap.value = got.map;
+        this.here = 1;
       } else loadCut(want).then((c) => {
         if (this.src !== want) return;
         if (this.cut) this.next = c;
@@ -183,7 +186,8 @@ class Piece {
     u.uPull.value.set(this.pull, 0);
     u.uSway.value = t.sway * (1 + Math.min(1.6, Math.abs(engine.scroll.vSmooth) / 1600));
     u.uFlip.value = this.flip;
-    u.uOn.value = t.on;
+    this.here = damp(this.here, 1, 6, f.dt);
+    u.uOn.value = t.on * this.here;
     u.uHover.value = damp(u.uHover.value, t.hot ? 1 : 0, 8, f.dt);
     this.cloth.renderOrder = 6 + t.depth;
   }

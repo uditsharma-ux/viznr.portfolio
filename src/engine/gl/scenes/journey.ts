@@ -149,7 +149,14 @@ const PALETTES = [
   { a: [1, 0.10, 0.44], b: [0.20, 0.55, 1], tint: [1.7, 0.45, 1.35], haze: [0.036, 0.006, 0.040], key: [1.1, 0.6, 0.9] },
 ];
 
-export type JourneyAssets = { figure: THREE.BufferGeometry; rig: Rig; stickers: THREE.Texture; hall: THREE.Texture };
+export type JourneyAssets = { figure: THREE.BufferGeometry; rig: Rig; stickers?: THREE.Texture; hall?: THREE.Texture };
+
+/** Stands in for a picture that is still on its way: drawn, but clear. */
+const nothing = () => {
+  const t = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  t.needsUpdate = true;
+  return t;
+};
 
 /**
  * Everything between "useful products" and the footer, as one continuous shot.
@@ -190,13 +197,13 @@ export class Journey implements Actor {
   constructor(private stage: Stage, assets: JourneyAssets) {
     const tier = stage.tier;
     this.figure = new Figure(assets.figure, assets.rig);
-    this.tunnel = new Tunnel(tier === "high" ? 27 : 22, tier === "high" ? 6200 : tier === "medium" ? 3400 : 1900, assets.hall);
+    this.tunnel = new Tunnel(tier === "high" ? 27 : 22, tier === "high" ? 6200 : tier === "medium" ? 3400 : 1900, assets.hall ?? nothing());
     PALETTES.forEach((p, i) => {
       this.tunnel.u.uPA.value[i].fromArray(p.a);
       this.tunnel.u.uPB.value[i].fromArray(p.b);
     });
     this.corridor = new Corridor(21);
-    this.finale = new Finale(assets.stickers, tier === "low" ? 40 : 90);
+    this.finale = new Finale(assets.stickers ?? nothing(), tier === "low" ? 40 : 90);
     this.voidScene.add(this.tunnel.group, this.figure.root);
     this.room.add(this.finale.bokeh, this.finale.stickers);
     this.hdr = target(8, 8, { depthBuffer: true, samples: tier === "high" ? 4 : 2 });
@@ -222,6 +229,13 @@ export class Journey implements Actor {
     this.show.renderOrder = 20;
     this.show.visible = false;
     stage.scene.add(this.show);
+  }
+
+  /** Pictures from later in the shot, which the opening does not wait for. */
+  dress(late: { stickers?: THREE.Texture; hall?: THREE.Texture }) {
+    if (late.hall) this.tunnel.u.uSheet.value = late.hall;
+    if (late.stickers) this.finale.u.uMap.value = late.stickers;
+    for (const t of [late.hall, late.stickers]) if (t) this.stage.renderer.initTexture(t);
   }
 
   resize() {
