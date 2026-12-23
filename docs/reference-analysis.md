@@ -24,7 +24,7 @@ Not observed on the reference, so designed here without a model to follow: the l
 
 | | Reference at 1440 × 900 | This site at 1440 × 900 |
 | --- | --- | --- |
-| Home length | 50,844 px | 50,212 px |
+| Home length | 50,844 px | 56,058 px, of which 5,760 px is the LINGUISTICS chapter |
 | Margins | 5vw | 5vw |
 | Grid | 12 columns of 81.6 px, 2vw gutters | Same |
 | Page colour | `#f0f1fa` | `#f0f1fa` |
@@ -57,10 +57,12 @@ Not visible from outside, so these are engineering guesses that this site answer
 
 | Reference | Here |
 | --- | --- |
-| Astronaut | An original jointed figure with a screen for a face, built from signed distance fields |
+| Astronaut | An original character built around the V of the name, modelled from signed distance fields |
 | Cross-shaped connectors | An original three-armed V joint |
 | Planet Earth | A glowing dot-grid horizon |
 | Rounded maze pattern in the corridor | A cobalt arcade of many-lobed arches, after those in Delhi's forts |
-| Their sticker set | Twelve new stickers about the five projects, chai and design tools |
+| Their sticker set | Three of our own: the mark, the work, an invitation |
 | Their typeface | Onest, under the SIL Open Font License |
 | Client films | LINGUISTICS, and labelled concept art for the other four projects |
+| Words that spread and fly past the camera | One sentence at a time beside the character |
+| One tunnel in three palettes | Four places: frame, hall, lens, web |

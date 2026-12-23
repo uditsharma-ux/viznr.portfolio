@@ -6,8 +6,10 @@ An immersive interactive portfolio by Udeet Kumar Sharma, combining product desi
 
 ## What is in it
 
-- **One continuous shot.** The home page is about fifty windows long. Scrolling moves a single camera from a tablet on the page into open space, down a tunnel, through a corridor, out of a breaking monitor and onto the contact line. Scroll back and it plays in reverse, glass included.
-- **Five projects**, with LINGUISTICS first: a fourteen-part case study and a working "One skirt. Two plans." demo.
+- **One continuous shot.** The home page is about sixty windows long. Scrolling moves a single camera from a tablet on the page into open space, through a tunnel with four places in it, along a corridor, out of a breaking monitor and up to the closing line. Scroll back and it plays in reverse, glass included.
+- **LINGUISTICS, playable on the home page**: one skirt, two plans, one day. Scroll or drag the clock and the light, the outfit, the total and the score all change.
+- **A character of its own**, built around the V of the name.
+- **Five projects**, with LINGUISTICS first: a fourteen-part case study and a working demo.
 - **About, Projects, Experience, Certification and Contact**, joined end to end: keep scrolling at the bottom of a page to go on to the next.
 - **A showreel** made for this site, with its own score and full playback controls.
 - **Sound**, synthesised in the browser and off until asked for.
@@ -74,6 +76,7 @@ The site is ready for Vercel: import the repository and accept the defaults. Det
 
 ## Documents
 
+- [Art direction](docs/art-direction.md): what the second pass changed, and why
 - [Reference analysis](docs/reference-analysis.md): what was studied, observed and inferred
 - [Motion map](docs/motion-map.md), with the keys in [motion-timeline.json](src/motion/motion-timeline.json) and [camera-paths.json](src/motion/camera-paths.json)
 - [Transition map](docs/transition-map.md)

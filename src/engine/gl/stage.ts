@@ -90,6 +90,31 @@ export class Stage {
     this.composite = target(1, 1, { type: THREE.UnsignedByteType, depthBuffer: true, samples: this.samples });
     engine.onResize(this.resize);
     engine.add(this.tick, ORDER.render);
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault(); // without this the browser never offers it back
+      this.lost = true;
+      this.wait();
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      this.lost = false;
+      clearTimeout(this.patience);
+      this.resize();
+    });
+  }
+
+  /** Phones take the graphics context from pages in the background. */
+  private lost = false;
+  private patience = 0;
+  private wait() {
+    clearTimeout(this.patience);
+    this.patience = window.setTimeout(() => {
+      if (!this.lost) return;
+      if (document.hidden) return this.wait();
+      // It is not coming back: start again once, and after that do without.
+      const before = sessionStorage.getItem(GAVE_UP);
+      sessionStorage.setItem(GAVE_UP, before ? "still" : "once");
+      location.reload();
+    }, 5000);
   }
 
   private pickTier(): Tier {
@@ -152,7 +177,7 @@ export class Stage {
     const r = this.renderer;
     this.adapt(f.dt);
     for (const a of this.actors) a.update?.(f);
-    if (engine.dry || engine.covered) return;
+    if (engine.dry || engine.covered || this.lost) return;
     this.fluid.update(r, f);
     for (const a of this.actors) a.prerender?.(r, f);
     r.setRenderTarget(this.composite);
@@ -181,13 +206,15 @@ export class Stage {
   }
 }
 
+const GAVE_UP = "vizrn:context";
+
 export let stage: Stage | null = null;
 
 export function createStage(canvas: HTMLCanvasElement) {
   if (stage) return stage;
   try {
     const probe = document.createElement("canvas").getContext("webgl2");
-    if (!probe || new URLSearchParams(location.search).has("nowebgl")) return null;
+    if (!probe || new URLSearchParams(location.search).has("nowebgl") || sessionStorage.getItem(GAVE_UP) === "still") return null;
     probe.getExtension("WEBGL_lose_context")?.loseContext();
     stage = new Stage(canvas);
   } catch {

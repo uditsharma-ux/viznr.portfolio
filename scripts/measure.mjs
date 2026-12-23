@@ -1,5 +1,6 @@
 // Loads each page of a running production build and reports what the browser measured.
 //   npm run build && npm run start -- -p 3210 &   node scripts/measure.mjs 3210 [desktop|phone]
+// or against a deployed copy: node scripts/measure.mjs https://… [desktop|phone]
 // The numbers describe the machine it runs on. Without a GPU, frame rate means nothing, so it is not reported.
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("@playwright/test");
@@ -23,7 +24,7 @@ for (const [name, opts] of [["desktop", { viewport: { width: 1440, height: 900 }
       new PerformanceObserver((l) => l.getEntries().forEach((e) => !e.hadRecentInput && (window.__m.cls += e.value))).observe({ type: "layout-shift", buffered: true });
       new PerformanceObserver((l) => l.getEntries().forEach((e) => e.name === "first-contentful-paint" && (window.__m.fcp = e.startTime))).observe({ type: "paint", buffered: true });
     });
-    await p.goto(`http://localhost:${port}${path}`, { waitUntil: "load" });
+    await p.goto(`${/^http/.test(port) ? port : `http://localhost:${port}`}${path}`, { waitUntil: "load" });
     await p.locator(".loader").waitFor({ state: "detached", timeout: 60000 });
     const ready = await p.evaluate(() => performance.now());
     await p.waitForTimeout(400);

@@ -103,9 +103,11 @@ vec3 film(vec2 uv){
     c += (band * vec3(.20,.15,.22) + veil * .30) * patchy * uRing * .62;
     c += uHaze * smoothstep(.25, 1.8, r);
   }
-  c = mix(c, vec3(9.), uWhite * uWhite);
+  // white bursts out of the middle instead of fogging the whole window
+  float burst = sat(uWhite * 2. - length(d));
+  c = mix(c, vec3(9.), burst * burst);
   c = toSRGB(mix(tonemap(c * uExposure), c, flat_));
-  c = mix(c, vec3(1.), smoothstep(.72, 1., uWhite));
+  c = mix(c, vec3(1.), smoothstep(.72, 1., burst));
   float g = hash12(gl_FragCoord.xy + fract(uTime) * 137.) - .5;
   return c + g * (.022 - .012 * luma(c));
 }

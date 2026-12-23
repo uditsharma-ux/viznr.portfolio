@@ -5,6 +5,8 @@
 | Asset | Source |
 | --- | --- |
 | `public/work/linguistics/*` screens, film and garments | The owner's own LINGUISTICS repository and its live demo |
+| `public/work/linguistics/cut/*` | Fifteen of the same garment photographs with the backdrop removed (rembg, ISNet), otherwise unchanged |
+| `public/textures/hall.webp` | Nine real LINGUISTICS screens and looks on one sheet, packed by `scripts/assets/build_hall.py` |
 | Profile, experience, education and skill text | The brief |
 | Project names, disciplines, dates and links | The brief and the owner's existing portfolio |
 

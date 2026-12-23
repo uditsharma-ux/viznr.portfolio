@@ -5,7 +5,10 @@ import { loadCut, Wardrobe } from "@/engine/gl/scenes/wardrobe";
 import { clamp, ease, lerp, range } from "@/engine/math";
 import { overrideTone } from "@/engine/tone";
 
-/** Every moment of the chapter, as shares of its scroll. */
+/** The chapter ends soon after its last change; a still frame should not cost much scrolling. */
+const PACE = 0.86;
+
+/** Every moment of the chapter, on its own clock. */
 const CUE = {
   name: [-0.02, 0.075, 0.145, 0.2],
   lead: [0.05, 0.09, 0.145, 0.18],
@@ -70,7 +73,7 @@ export function directFlagship(s: Stage) {
     room.hangs.clear();
     room.top = y < 0 ? -y : y > span ? span - y : 0;
     // The room is already lit while it slides in from below.
-    const t = y / span;
+    const t = (y / span) * PACE;
     const c = range(t, CUE.day[0], CUE.day[1]);
     room.clock = c;
     night = c > 0.5;
@@ -171,7 +174,7 @@ export function directFlagship(s: Stage) {
   };
 
   // Dragging the clock is scrolling: the position stays the only truth.
-  const drag = () => engine.jump(top + span * lerp(CUE.day[0], CUE.day[1], clamp((Number(hour.value) - 600) / 600)));
+  const drag = () => engine.jump(top + (span / PACE) * lerp(CUE.day[0], CUE.day[1], clamp((Number(hour.value) - 600) / 600)));
   const hold = () => (held = true);
   const free = () => (held = false);
   hour.addEventListener("input", drag);

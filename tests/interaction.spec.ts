@@ -104,7 +104,7 @@ test("the flagship keeps the skirt from morning to night, and prices are the pro
       window.__vizrn.jump(g.getBoundingClientRect().top + scrollY + k * (g.offsetHeight - innerHeight));
     }, t);
   const seen = () => page.locator(".lx__piece").evaluateAll((all) => all.filter((e) => getComputedStyle(e).visibility === "visible").map((e) => (e as HTMLElement).dataset.id));
-  await at(0.41);
+  await at(0.47);
   await step(page, 40);
   await expect(page.locator("[data-lx-total]")).toHaveText("₹5,696");
   await expect(page.locator("[data-lx-match]")).toHaveText("99");

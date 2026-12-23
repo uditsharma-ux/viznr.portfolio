@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // The suite runs against the production build: `npm run build` first.
 const PORT = Number(process.env.PORT ?? 3210);
+// BASE_URL=https://… runs the same suite against a deployed copy.
+const BASE = process.env.BASE_URL;
 const gl = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 
 export default defineConfig({
@@ -11,8 +13,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: process.env.CI ? 2 : 3,
   reporter: [["list"]],
-  use: { baseURL: `http://localhost:${PORT}`, launchOptions: { args: gl } },
-  webServer: { command: `npm run start -- -p ${PORT}`, port: PORT, reuseExistingServer: true, timeout: 30_000 },
+  use: { baseURL: BASE ?? `http://localhost:${PORT}`, launchOptions: { args: gl } },
+  webServer: BASE ? undefined : { command: `npm run start -- -p ${PORT}`, port: PORT, reuseExistingServer: true, timeout: 30_000 },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 720 } }, testIgnore: /phone/ },
     { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /phone|layout/ },
