@@ -3,7 +3,7 @@ import { live, open, press, step, until } from "./helpers";
 
 test("the menu opens, traps focus, closes on Escape and keeps the scroll position", async ({ page }) => {
   await open(page, "/projects");
-  await page.evaluate(() => window.__vizrn.jump(500));
+  await page.evaluate(() => window.__viznr.jump(500));
   await step(page, 30);
   const button = page.getByRole("button", { name: "Menu", exact: false });
   await button.click();
@@ -20,27 +20,27 @@ test("the menu opens, traps focus, closes on Escape and keeps the scroll positio
   await expect(button).toHaveAttribute("aria-expanded", "false");
   await expect(button).toBeFocused();
   await expect(nav).toBeHidden();
-  expect(Math.round(await page.evaluate(() => window.__vizrn.scroll.y))).toBe(500);
+  expect(Math.round(await page.evaluate(() => window.__viznr.scroll.y))).toBe(500);
 });
 
 test("opening a project, then Back, returns to the same place", async ({ page }) => {
   await open(page, "/projects");
-  await page.evaluate(() => window.__vizrn.jump(900));
+  await page.evaluate(() => window.__viznr.jump(900));
   await step(page, 30);
   await page.locator('a[href="/projects/claris"]').first().click();
   await until(page, async () => page.url().includes("/projects/claris"));
   await step(page, 60);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/CLARIS/);
-  expect(await page.evaluate(() => window.__vizrn.scroll.y)).toBe(0);
+  expect(await page.evaluate(() => window.__viznr.scroll.y)).toBe(0);
   await page.goBack();
   await until(page, async () => !page.url().includes("claris"));
   await step(page, 20);
-  await expect.poll(() => page.evaluate(() => (window.__vizrn.step(1 / 30), Math.round(window.__vizrn.scroll.y)))).toBe(900);
+  await expect.poll(() => page.evaluate(() => (window.__viznr.step(1 / 30), Math.round(window.__viznr.scroll.y)))).toBe(900);
 });
 
 test("reaching the end does not change page; pushing on does, and it can be clicked", async ({ page }) => {
   await open(page, "/projects/fizzo");
-  await page.evaluate(() => window.__vizrn.jump(window.__vizrn.scroll.max));
+  await page.evaluate(() => window.__viznr.jump(window.__viznr.scroll.max));
   await step(page, 60);
   await page.mouse.move(600, 300);
   await page.mouse.wheel(0, 120);
@@ -53,7 +53,7 @@ test("reaching the end does not change page; pushing on does, and it can be clic
   }
   await until(page, async () => page.url().includes("/projects/visionx"));
   await step(page, 60);
-  await page.evaluate(() => window.__vizrn.jump(window.__vizrn.scroll.max));
+  await page.evaluate(() => window.__viznr.jump(window.__viznr.scroll.max));
   await step(page, 60);
   await press(page, ".next a, a.next");
   await until(page, async () => page.url().includes("/projects/linguistics"));
@@ -101,7 +101,7 @@ test("the flagship keeps the skirt from morning to night, and prices are the pro
   const at = (t: number) =>
     page.evaluate((k) => {
       const g = document.querySelector<HTMLElement>("[data-lx]")!;
-      window.__vizrn.jump(g.getBoundingClientRect().top + scrollY + k * (g.offsetHeight - innerHeight));
+      window.__viznr.jump(g.getBoundingClientRect().top + scrollY + k * (g.offsetHeight - innerHeight));
     }, t);
   const seen = () => page.locator(".lx__piece").evaluateAll((all) => all.filter((e) => getComputedStyle(e).visibility === "visible").map((e) => (e as HTMLElement).dataset.id));
   await at(0.47);

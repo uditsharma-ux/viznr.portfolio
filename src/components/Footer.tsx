@@ -92,7 +92,7 @@ export function FootBase() {
   return (
     <div className="foot__base">
       <p>©2026 {profile.name}</p>
-      <p>Designed and built by VIZRN</p>
+      <p>Designed and built by VIZNR</p>
       <button className="up" type="button" aria-label="Back to top" onClick={() => engine.scrollTo(0, 2.2)}>
         <Arrow dir="up" />
       </button>

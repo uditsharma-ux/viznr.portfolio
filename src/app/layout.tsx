@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: profile.description,
   alternates: { canonical: "/" },
   authors: [{ name: profile.name, url: SITE }],
-  openGraph: { type: "website", siteName: profile.brand, title: profile.title, description: profile.description, url: "/", locale: "en_IN", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "VIZRN: interlocking black, cobalt and grey forms beside the name Udeet Kumar Sharma" }] },
+  openGraph: { type: "website", siteName: profile.brand, title: profile.title, description: profile.description, url: "/", locale: "en_IN", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "VIZNR: interlocking black, cobalt and grey forms beside the name Udeet Kumar Sharma" }] },
   twitter: { card: "summary_large_image", title: profile.title, description: profile.description, images: ["/og.jpg"] },
 };
 

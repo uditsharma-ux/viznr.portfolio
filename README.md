@@ -1,4 +1,4 @@
-# VIZRN
+# VIZNR
 
 An immersive interactive portfolio by Udeet Kumar Sharma, combining product design, creative development, real-time 3D and motion design.
 
@@ -72,7 +72,7 @@ To change words, edit `src/content`. To add the résumé, save it as `public/Ude
 
 ## Deploy
 
-Every push builds on Vercel, in a project separate from the live site. The addresses, and how to accept a branch or replace the live site, are in [docs/deployment.md](docs/deployment.md).
+Every push builds on Vercel, in the project `viznr`. The addresses, and how to accept a branch, are in [docs/deployment.md](docs/deployment.md).
 
 ## Documents
 

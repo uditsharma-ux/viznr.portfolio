@@ -10,7 +10,7 @@ type Engine = {
 };
 declare global {
   interface Window {
-    __vizrn: Engine;
+    __viznr: Engine;
   }
 }
 
@@ -19,7 +19,7 @@ export const routes = ["/", "/about", "/projects", "/projects/linguistics", "/pr
 /** Opens a page with the frame loop under the test's control, past the loader. */
 export async function open(page: Page, path: string, query = "") {
   await page.goto(`${path}?qa&q=low&dpr=1${query}`);
-  await page.waitForFunction(() => window.__vizrn?.started);
+  await page.waitForFunction(() => window.__viznr?.started);
   const limit = Date.now() + 60_000;
   while (await page.locator(".loader").count()) {
     if (Date.now() > limit) throw new Error(`The loader never left ${path}`);
@@ -48,7 +48,7 @@ export async function press(page: Page, selector: string) {
 export const step = (page: Page, frames: number, dt = 1 / 30) =>
   page.evaluate(
     ([n, d]) => {
-      const e = window.__vizrn;
+      const e = window.__viznr;
       for (let i = 0; i < n; i++) {
         e.dry = i < n - 1;
         e.step(d);
@@ -58,7 +58,7 @@ export const step = (page: Page, frames: number, dt = 1 / 30) =>
     [frames, dt] as const,
   );
 
-export const jump = (page: Page, y: number) => page.evaluate((v) => window.__vizrn.jump(v), y);
+export const jump = (page: Page, y: number) => page.evaluate((v) => window.__viznr.jump(v), y);
 
 /** Opens a page that runs by itself and waits for the loader to leave. */
 export async function live(page: Page, path: string, query = "") {

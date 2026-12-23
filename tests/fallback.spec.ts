@@ -40,7 +40,7 @@ test("the picture comes back after the graphics context is taken away", async ({
   const light = () =>
     page.evaluate(() => {
       const gl = document.querySelector<HTMLCanvasElement>("#stage")!.getContext("webgl2")!;
-      window.__vizrn.step(1 / 60);
+      window.__viznr.step(1 / 60);
       const px = new Uint8Array(200 * 100 * 4);
       gl.readPixels(gl.drawingBufferWidth / 2 - 100, gl.drawingBufferHeight / 2 - 50, 200, 100, gl.RGBA, gl.UNSIGNED_BYTE, px);
       return { mean: px.reduce((a, b) => a + b, 0) / px.length, lost: gl.isContextLost() };

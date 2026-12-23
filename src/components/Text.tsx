@@ -82,8 +82,8 @@ export function Arrow({ className, dir = "right" }: { className?: string; dir?: 
 
 export function Logo() {
   return (
-    <svg viewBox="0 0 128 27" role="img" aria-label="VIZRN" fill="currentColor">
-      <path d="M0 0h6.1l7.4 20.1L20.9 0H27L16.7 27h-6.4zM32.6 0h5.8v27h-5.8zM44.8 0h22.4v4.7L51.6 22.1h15.9V27h-23v-4.7L60 4.9H44.8zM73 0h13.2c6 0 9.6 3.200 9.600 8.300 0 4-2.200 6.700-6 7.700L96.400 27h-6.600l-6-10.400h-5V27H73zm5.800 4.800v7.100h6.900c2.700 0 4.200-1.300 4.200-3.500 0-2.300-1.500-3.600-4.200-3.600zM101.600 0h6.200l14 18.300V0h5.600v27h-5.800l-14.400-18.800V27h-5.600z" />
+    <svg viewBox="0 0 129 27" role="img" aria-label="VIZNR" fill="currentColor">
+      <path d="M0 0h6.1l7.4 20.1L20.9 0H27L16.7 27h-6.4zM32.6 0h5.8v27h-5.8zM44.8 0h22.4v4.7L51.6 22.1h15.9V27h-23v-4.7L60 4.9H44.8zM73.2 0h6.2l14 18.3V0h5.6v27h-5.8l-14.4-18.8V27h-5.6zM105.4 0h13.2c6 0 9.6 3.2 9.6 8.3 0 4-2.2 6.7-6 7.7l6.6 11h-6.6l-6-10.4h-5V27h-5.8zm5.8 4.8v7.1h6.9c2.7 0 4.2-1.3 4.2-3.5 0-2.3-1.5-3.6-4.2-3.6z" />
     </svg>
   );
 }

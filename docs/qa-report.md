@@ -11,14 +11,14 @@ Everything here was checked on a Linux container with four processor cores and *
 | `npm run lint` | No errors or warnings |
 | `npm run typecheck` | No errors |
 | `npm run build` | 15 static pages |
-| `npm test`, local production build | 50 of 50 pass |
-| The same suite against the deployed preview | 50 of 50 pass |
+| `npm test`, local production build | 51 of 51 pass |
+| The same suite against the deployed preview | 51 of 51 pass |
 
 ## What the tests cover
 
 | File | Covers |
 | --- | --- |
-| `content.spec.ts` | Every route as finished HTML: status, one main heading, title, description, canonical, share image, structured data; real 404s; sitemap and robots; no phone number; no résumé link while the file is missing; every local link and picture resolves |
+| `content.spec.ts` | Every route as finished HTML: status, one main heading, title, description, canonical, share image, structured data; real 404s; sitemap and robots; no phone number; no résumé link while the file is missing; the brand spelled VIZNR in every page, script and wordmark; every local link and picture resolves |
 | `scroll.spec.ts` | Length of the shot; scrolling back gives exactly the same positions as scrolling forward, at thirteen points; wheel and a fast throw from end to end; keyboard and in-page links |
 | `interaction.spec.ts` | Menu, focus and Escape; opening a project and Back to the same position; next page by pushing on and by click; sound choice remembered; showreel play, pause, seek, mute and close; the flagship's clock, totals and swaps; copy email; the LINGUISTICS demo |
 | `fallback.spec.ts` | Reduced motion, no WebGL, failed models and textures, a graphics context that is taken away and given back, no JavaScript |

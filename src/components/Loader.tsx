@@ -116,7 +116,7 @@ export function Loader() {
 
   if (gone) return null;
   return (
-    <div className="loader" ref={root} role="status" aria-label="Loading VIZRN">
+    <div className="loader" ref={root} role="status" aria-label="Loading VIZNR">
       <svg className="mask" aria-hidden="true">
         <path className="hole" fillRule="evenodd" fill="#000" d="M0 0H9999V9999H0Z" />
         <path className="ink" fill="#fff" />

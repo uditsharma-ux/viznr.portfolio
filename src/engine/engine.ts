@@ -221,4 +221,4 @@ class Engine {
 }
 
 export const engine = new Engine();
-if (typeof window !== "undefined") (window as unknown as { __vizrn: Engine }).__vizrn = engine;
+if (typeof window !== "undefined") (window as unknown as { __viznr: Engine }).__viznr = engine;

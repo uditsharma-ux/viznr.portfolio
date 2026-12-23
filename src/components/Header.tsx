@@ -134,7 +134,7 @@ export function Header({ resume }: { resume: string | null }) {
   return (
     <>
       <header className="header" ref={head}>
-        <Go href="/" className="header__logo" aria-label="VIZRN, home">
+        <Go href="/" className="header__logo" aria-label="VIZNR, home">
           <Logo />
         </Go>
         <div className="header__right">

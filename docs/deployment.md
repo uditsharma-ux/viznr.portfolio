@@ -1,30 +1,28 @@
 # Deployment
 
-The live site at https://vizrn.vercel.app is a different Vercel project (`vizrn`, from the repository `portfolio`) and has not been touched.
+This repository, `port`, is connected to its own Vercel project, `viznr`.
 
-## Where things are
-
-This repository is connected to its own Vercel project, `vizrn-v2`.
-
-| Branch | Address |
+| Address | Serves |
 | --- | --- |
-| `main` | https://vizrn-v2.vercel.app |
-| `art-direction` | https://vizrn-v2-git-art-direction-linguistic4.vercel.app |
-| any other | its own preview, on every push |
+| https://viznr.vercel.app | The branch `art-direction`, under the name VIZNR |
+| https://vizrn-v2.vercel.app | The branch `main`: the version reviewed before the art direction pass and before the name was corrected |
+| `viznr-git-<branch>-linguistic4.vercel.app` | Any other branch, on every push |
 
-Both are open without a login, so that they can be tried on any device. Branch previews tell search engines not to list them. To close them again, turn on Vercel Authentication under Project, Settings, Deployment Protection.
+All of them are open without a login, so that they can be tried on any device. To close them, turn on Vercel Authentication under Project, Settings, Deployment Protection.
 
-A preview works out its own address for links and share images. `NEXT_PUBLIC_SITE_URL` is only needed for a permanent address other than `vizrn.vercel.app`.
+The original portfolio is a different Vercel project, `vizrn`, built from the repository `portfolio`. It keeps its own address, https://vizrn.vercel.app, and has not been touched.
 
-To accept the art direction, merge `art-direction` into `main`. To go back, `checkpoint/vizrn-2.0` holds the version before it.
+## Accept this version
 
-## Replace the live site
+1. Merge `art-direction` into `main`.
+2. In the project, open **Settings, Domains**, edit `viznr.vercel.app` and connect it to Production in place of the branch.
+3. Remove `vizrn-v2.vercel.app` there, or redirect it to the new address.
 
-Do this only when you have decided to.
+To go back, the branch `checkpoint/vizrn-2.0` holds the version before. It was made under the old spelling and keeps it.
 
-1. In the new project, open **Settings, Domains** and add `vizrn.vercel.app`. Vercel will ask to move it from the old project.
-2. Remove `NEXT_PUBLIC_SITE_URL` or set it to `https://vizrn.vercel.app`, and redeploy.
-3. Keep the old project. To go back, move the domain back to it.
+## Addresses inside the site
+
+Links, the sitemap and share images use `NEXT_PUBLIC_SITE_URL` when it is set, which it is for `art-direction`. A preview without it answers for its own address, and everything else uses https://viznr.vercel.app.
 
 ## What it needs
 

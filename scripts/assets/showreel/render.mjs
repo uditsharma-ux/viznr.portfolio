@@ -10,7 +10,7 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("@playwright/test");
 const here = new URL(".", import.meta.url).pathname;
 const out = join(here, "../../../public/work/reel");
-const tmp = join(tmpdir(), "vizrn-reel");
+const tmp = join(tmpdir(), "viznr-reel");
 const FPS = 30, WORKERS = 4;
 const [mode, ...times] = process.argv.slice(2);
 const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a]);

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   title: "LINGUISTICS, Personal Styling Studio",
   description: p.purpose,
   alternates: { canonical: "/projects/linguistics" },
-  openGraph: { title: "LINGUISTICS, Personal Styling Studio | VIZRN", description: p.purpose, url: "/projects/linguistics", images: [{ url: p.cover, width: 1920, height: 1080, alt: p.coverAlt }] },
+  openGraph: { title: "LINGUISTICS, Personal Styling Studio | VIZNR", description: p.purpose, url: "/projects/linguistics", images: [{ url: p.cover, width: 1920, height: 1080, alt: p.coverAlt }] },
 };
 
 const disciplines = ["Product Design", "UI/UX Design", "Interaction Design", "Design Systems", "Creative Development", "Human-AI Interaction"];
@@ -239,6 +239,7 @@ export default function Linguistics() {
             <a className="pill pill--fill" href={p.live} target="_blank" rel="noreferrer">
               <PillText>Open the live studio</PillText>
             </a>
+            {/* The original site, which keeps its own address and its old spelling. */}
             <a className="pill pill--fill" href="https://vizrn.vercel.app/projects/linguistics" target="_blank" rel="noreferrer">
               <PillText>Earlier case study</PillText>
             </a>

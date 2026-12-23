@@ -36,19 +36,19 @@ async function part(c, index, count, dir) {
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const p = await b.newPage({ viewport: { width: c.w, height: c.h }, hasTouch: !!c.touch, isMobile: !!c.touch });
   await p.goto(`http://localhost:${port}${c.route ?? "/"}?qa&q=medium&dpr=1`);
-  await p.waitForFunction(() => window.__vizrn?.started);
+  await p.waitForFunction(() => window.__viznr?.started);
   for (let i = 0; i < 400 && (await p.locator(".loader").count()); i++) {
-    await p.evaluate(() => { for (let k = 0; k < 6; k++) window.__vizrn.step(1 / 20); });
+    await p.evaluate(() => { for (let k = 0; k < 6; k++) window.__viznr.step(1 / 20); });
     await p.waitForTimeout(25);
   }
-  const place = await p.evaluate(() => ({ goal: (document.querySelector("[data-goal]")?.getBoundingClientRect().top ?? 0) + scrollY, h: innerHeight, max: window.__vizrn.scroll.max, lx: (() => { const g = document.querySelector("[data-lx]"); return g ? [g.getBoundingClientRect().top + scrollY, g.offsetHeight - innerHeight] : [0, 0]; })() }));
+  const place = await p.evaluate(() => ({ goal: (document.querySelector("[data-goal]")?.getBoundingClientRect().top ?? 0) + scrollY, h: innerHeight, max: window.__viznr.scroll.max, lx: (() => { const g = document.querySelector("[data-lx]"); return g ? [g.getBoundingClientRect().top + scrollY, g.offsetHeight - innerHeight] : [0, 0]; })() }));
   const at = (f) => { const t = Math.min(1, Math.max(0, f / (total - 1))); return c.lx ? place.lx[0] + c.lx(t) * place.lx[1] : c.s ? place.goal + c.s(t) * place.h : c.y(t) * place.max; };
   const move = async (f) => { if (c.pointer) { const [x, y] = c.pointer(f / total); await p.mouse.move(x * c.w, y * c.h); } };
   // Run up to the first frame, so everything that lags behind the scroll has settled into it.
-  for (let f = from - 30; f < from; f++) { await move(f); await p.evaluate(([y, dt]) => { const e = window.__vizrn; e.dry = true; e.jump(y); e.step(dt); e.dry = false; }, [at(f), 1 / FPS]); }
+  for (let f = from - 30; f < from; f++) { await move(f); await p.evaluate(([y, dt]) => { const e = window.__viznr; e.dry = true; e.jump(y); e.step(dt); e.dry = false; }, [at(f), 1 / FPS]); }
   for (let f = from; f < to; f++) {
     await move(f);
-    await p.evaluate(([y, dt]) => { window.__vizrn.jump(y); window.__vizrn.step(dt); }, [at(f), 1 / FPS]);
+    await p.evaluate(([y, dt]) => { window.__viznr.jump(y); window.__viznr.step(dt); }, [at(f), 1 / FPS]);
     await p.screenshot({ path: join(dir, `${String(f).padStart(5, "0")}.jpg`), type: "jpeg", quality: 88 });
   }
   await b.close();
@@ -57,7 +57,7 @@ async function part(c, index, count, dir) {
 mkdirSync(out, { recursive: true });
 for (const [name, c] of Object.entries(clips)) {
   if (only.length && !only.includes(name)) continue;
-  const started = Date.now(), dir = join(tmpdir(), `vizrn-evidence-${name}`);
+  const started = Date.now(), dir = join(tmpdir(), `viznr-evidence-${name}`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const count = c.workers ?? WORKERS;

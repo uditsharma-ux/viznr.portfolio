@@ -12,9 +12,9 @@ test("the menu fills the phone, locks the page and lets go", async ({ page }) =>
   await button.tap();
   await step(page, 80);
   await expect(page.locator("#menu")).toBeHidden();
-  await page.evaluate(() => window.__vizrn.jump(1200));
+  await page.evaluate(() => window.__viznr.jump(1200));
   await step(page, 10);
-  expect(await page.evaluate(() => window.__vizrn.scroll.y)).toBe(1200);
+  expect(await page.evaluate(() => window.__viznr.scroll.y)).toBe(1200);
 });
 
 test("sideways sections stack on a phone", async ({ page }) => {

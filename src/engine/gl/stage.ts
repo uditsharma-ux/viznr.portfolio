@@ -206,7 +206,7 @@ export class Stage {
   }
 }
 
-const GAVE_UP = "vizrn:context";
+const GAVE_UP = "viznr:context";
 
 export let stage: Stage | null = null;
 

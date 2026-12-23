@@ -1,19 +1,19 @@
-export const SITE = "https://vizrn.vercel.app";
+export const SITE = "https://viznr.vercel.app";
 
 /**
- * Where this copy is being served from. A preview answers for itself, so its
- * links and share images never point at the live site.
+ * Where this copy is being served from. A preview without an address of its own
+ * answers for itself, so its links and share images never point elsewhere.
  */
-export const HERE = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : process.env.NEXT_PUBLIC_SITE_URL || SITE;
+export const HERE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : SITE);
 
 export const profile = {
   name: "Udeet Kumar Sharma",
-  brand: "VIZRN",
+  brand: "VIZNR",
   role: "Product Designer & Creative Technologist",
   place: "Delhi, India",
   email: "uditsharma2526@gmail.com",
   headline: "I design digital products that make complex experiences feel simple.",
-  title: "Udeet Kumar Sharma — Product Designer & Creative Technologist | VIZRN",
+  title: "Udeet Kumar Sharma — Product Designer & Creative Technologist | VIZNR",
   description:
     "Explore the product design, AI experiences, interaction design and creative development work of Udeet Kumar Sharma, a product designer based in Delhi, India.",
   links: [
