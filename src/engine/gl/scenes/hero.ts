@@ -9,11 +9,12 @@ import { Solver } from "./solver";
 export type Box = { x: number; y: number; w: number; h: number };
 
 const VS = /* glsl */ `
-in vec3 position, normal; in float ao; in vec4 iPos, iRot; in vec3 iLook;
-out vec3 vN, vP, vL, vLook; out float vAo; flat out int vId; flat out vec4 vQ;
+in vec3 position, normal; in float ao; in vec4 iPos, iRot, iNearA, iNearB, iNearC; in vec3 iLook;
+flat out vec4 vNearA, vNearB, vNearC;
+out vec3 vN, vP, vL, vLook; out float vAo; flat out vec4 vQ; invariant gl_Position;
 void main(){
   vec3 p = qrot(iRot, position * iPos.w) + iPos.xyz;
-  vN = qrot(iRot, normal); vP = p; vL = position; vAo = ao; vLook = iLook; vId = gl_InstanceID; vQ = iRot;
+  vN = qrot(iRot, normal); vP = p; vL = position; vAo = ao; vLook = iLook; vQ = iRot; vNearA = iNearA; vNearB = iNearB; vNearC = iNearC;
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
 }`;
 
@@ -23,14 +24,14 @@ uniform vec2 uRes; uniform float uTime;
 vec3 room(vec2 frag){
   vec2 q = frag / uRes - .5; q.x *= uRes.x / uRes.y;
   float pool = exp(-dot((q - vec2(.10, .10)) * vec2(.95, 1.5), (q - vec2(.10, .10)) * vec2(.95, 1.5)) * 3.4);
-  float shaft = exp(-pow((q.x - q.y * .62 + .46) / .30, 2.)) * smoothstep(-.55, .7, q.y);
+  float shaft = exp(-sq((q.x - q.y * .62 + .46) / .30)) * smoothstep(-.55, .7, q.y);
   return vec3(.0032,.0036,.0052) + vec3(.0085,.0125,.044) * pool + vec3(.020,.019,.018) * shaft * .55;
 }`;
 
 const FS = /* glsl */ `
 ${STUDIO}
 ${ROOM}
-in vec3 vN, vP, vL, vLook; in float vAo; flat in int vId; flat in vec4 vQ; out vec4 o;
+in vec3 vN, vP, vL, vLook; in float vAo; flat in vec4 vQ, vNearA, vNearB, vNearC; out vec4 o;
 uniform vec4 uBodies[COUNT]; uniform float uHues[COUNT]; uniform sampler2D uShadow; uniform mat4 uLight; uniform vec3 uSun; uniform float uFog, uTurn, uFar;
 const vec3 ARM[4] = vec3[4](vec3(.68200, .73135, 0.), vec3(-.68200, .73135, 0.), vec3(0., -.73135, .68200), vec3(0., -.73135, -.68200));
 float shadow(vec3 p, vec3 n){
@@ -46,12 +47,13 @@ float shadow(vec3 p, vec3 n){
 /* Obsidian, anodised cobalt, porcelain, titanium, glass: how each looks from across the room. */
 vec3 tone(int h){ return h == 0 ? vec3(.012,.013,.017) : h == 1 ? vec3(.018,.028,.62) : h == 2 ? vec3(.62,.61,.58) : h == 3 ? vec3(.36,.29,.21) : vec3(.010,.020,.40); }
 vec3 lights(vec3 r, float rough){ r.xz = rot(uTurn) * r.xz; return studio(r, rough); }
-/* One pass over the other pieces gathers both the shade they cast and what they look like in a mirror. */
+/* Only the dozen nearest pieces matter to any one of them; the solver keeps the list. */
+int near(int k){ vec4 v = k < 4 ? vNearA : k < 8 ? vNearB : vNearC; return int(v[k % 4] + .5); }
+/* One pass over them gathers both the shade they cast and what they look like in a mirror. */
 float crowd(vec3 p, vec3 n, vec3 r, out vec4 seen){
   float a = 1., best = 1e3; seen = vec4(0.);
-  for (int i = 0; i < COUNT; i++) {
-    if (i == vId) continue;
-    vec3 d = uBodies[i].xyz - p; float l = length(d), R = uBodies[i].w; float h = max(l / (R * .62), 1.);
+  for (int k = 0; k < 12; k++) {
+    int i = near(k); vec3 d = uBodies[i].xyz - p; float l = length(d), R = uBodies[i].w; float h = max(l / (R * .62), 1.);
     a *= 1. - sat(dot(n, d / l) * .55 + .42) * sat(1. / (h * h)) * .62;
 #ifdef MIRROR
     float b = dot(d, r), e = R * .52, m2 = l * l - b * b;
@@ -94,10 +96,10 @@ void main(){
     float bare = max(smoothstep(.955 - px, .970 + px, x), groove * .55);
     f0 = mix(vec3(.022,.040,.80), vec3(.82,.83,.86), bare); base = mix(vec3(.002,.004,.115), vec3(.0), bare); rough = mix(.40, .20, bare);
   } else if (hue == 2) { // porcelain, dipped: matte clay in the middle, glaze on the arms
-    float line = .46 + .035 * sin(atan(out_.x + out_.y, out_.z) * 2. + seed) ; float dip = smoothstep(line - .008, line + .008, x);
+    float tide = .46 + .035 * sin(atan(out_.x + out_.y, out_.z) * 2. + seed) ; float dip = smoothstep(tide - .008, tide + .008, x);
     vec3 cell = floor(vL * 46.); float fleck = step(.975, hash12(cell.xy + cell.z * 17.3)) * smoothstep(.5, .25, length(fract(vL * 46.) - .5));
     base = mix(vec3(.37,.35,.315), vec3(.56,.55,.52), dip) * (1. - fleck * .55); rough = mix(.78, .46, dip); coat = dip;
-    base *= 1. + .5 * exp(-pow((x - line) / .012, 2.)) * .18;
+    base *= 1. + .5 * exp(-sq((x - tide) / .012)) * .18;
   } else if (hue == 3) { // titanium straight off the lathe
     float turn = noise(vec2(x * 130., seed * 7.)) - .5; n = normalize(n + axis * turn * .24 * (1. - smoothstep(.003, .010, px)));
     f0 = mix(vec3(.66,.545,.41), vec3(.86,.78,.68), rim); base = f0 * .13; rough = mix(.30, .16, rim);
@@ -178,6 +180,7 @@ export class Hero implements Actor {
   private light = new THREE.OrthographicCamera(-6, 6, 6, -6, 1, 24);
   private mesh: THREE.Mesh;
   private depthMat: THREE.RawShaderMaterial;
+  private firstMat: THREE.RawShaderMaterial;
   private mat: THREE.RawShaderMaterial;
   private room: THREE.Mesh;
   private bloom: Bloom;
@@ -185,6 +188,9 @@ export class Hero implements Actor {
   private pos: THREE.InstancedBufferAttribute;
   private rot: THREE.InstancedBufferAttribute;
   private bodies: THREE.Vector4[];
+  private near: THREE.InstancedBufferAttribute[];
+  private order: number[];
+  private gap: Float32Array;
   private acc = 0;
   private void = new THREE.Color(0.0078, 0.0082, 0.0098);
   private z = 8.6;
@@ -208,6 +214,13 @@ export class Hero implements Actor {
     g.setAttribute("iRot", this.rot);
     g.setAttribute("iLook", new THREE.InstancedBufferAttribute(look, 3));
     this.bodies = Array.from({ length: n }, () => new THREE.Vector4());
+    this.near = ["iNearA", "iNearB", "iNearC"].map((k) => {
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
+      g.setAttribute(k, a);
+      return a;
+    });
+    this.order = Array.from({ length: n }, (_, i) => i);
+    this.gap = new Float32Array(n);
 
     this.light.position.set(4.5, 9, 7.5);
     this.light.lookAt(0, 0, 0);
@@ -239,6 +252,7 @@ export class Hero implements Actor {
     this.room = room;
     this.scene.add(room);
     this.depthMat = material(VS, "out vec4 o; void main(){ o = vec4(1.); }", {}, { colorWrite: false, side: THREE.DoubleSide });
+    this.firstMat = material(VS, "out vec4 o; void main(){ o = vec4(1.); }", {}, { colorWrite: false });
     this.mesh = new THREE.Mesh(g, this.mat);
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
@@ -261,6 +275,12 @@ export class Hero implements Actor {
       this.bodies[i].set(s.p[i * 3], s.p[i * 3 + 1], s.p[i * 3 + 2], s.s[i]);
       this.pos.array.set([s.p[i * 3], s.p[i * 3 + 1], s.p[i * 3 + 2], s.s[i]], i * 4);
     }
+    for (let i = 0; i < s.n; i++) {
+      for (let j = 0; j < s.n; j++) this.gap[j] = i === j ? 1e9 : (s.p[i * 3] - s.p[j * 3]) ** 2 + (s.p[i * 3 + 1] - s.p[j * 3 + 1]) ** 2 + (s.p[i * 3 + 2] - s.p[j * 3 + 2]) ** 2;
+      this.order.sort((a, b) => this.gap[a] - this.gap[b]);
+      for (let k = 0; k < 12; k++) this.near[k >> 2].array[i * 4 + (k & 3)] = this.order[k];
+    }
+    for (const a of this.near) a.needsUpdate = true;
     this.rot.array.set(s.q);
     this.pos.needsUpdate = this.rot.needsUpdate = true;
   }
@@ -333,11 +353,14 @@ export class Hero implements Actor {
     r.setRenderTarget(this.shadowRt);
     r.clear(true, true, false);
     r.render(this.scene, this.light);
-    this.mesh.material = this.mat;
-    this.room.visible = true;
     r.setRenderTarget(this.rt);
     r.setClearColor(this.void, 1);
     r.clear(true, true, false);
+    // Depth first, so each pixel is lit once and not once for every piece behind it.
+    this.mesh.material = this.firstMat;
+    r.render(this.scene, this.camera);
+    this.mesh.material = this.mat;
+    this.room.visible = true;
     r.render(this.scene, this.camera);
     this.bloom.render(r, this.rt);
   }
@@ -352,6 +375,7 @@ export class Hero implements Actor {
     this.shadowRt.dispose();
     this.mat.dispose();
     this.depthMat.dispose();
+    this.firstMat.dispose();
     this.mesh.geometry.dispose();
     this.plane.geometry.dispose();
     (this.plane.material as THREE.Material).dispose();

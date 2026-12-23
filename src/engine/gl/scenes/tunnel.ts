@@ -247,7 +247,7 @@ void main(){
     float w = fwidth(t);
     float knurl = .5 + .5 * sin(t * 220.); knurl = mix(knurl, .5, smoothstep(.004, .02, w));
     float sweep = pow(.5 + .5 * cos(t * 2. - 1.1 + uTravel * .06), 7.) + .5 * pow(.5 + .5 * cos(t * 3. + 2. - uTravel * .04), 12.);
-    float bevel = exp(-pow((k - .06) / .035, 2.)) + .7 * exp(-pow((k - .62) / .02, 2.));
+    float bevel = exp(-sq((k - .06) / .035)) + .7 * exp(-sq((k - .62) / .02));
     c = vec3(.014,.016,.022) * (.6 + 1.6 * sweep) + mix(cool, vec3(1.), .4) * bevel * (.06 + 1.1 * sweep) * .7;
     if (k > .66) c *= .35 + 1.1 * knurl;
     float mk = abs(fract(t * 60. / 6.283) - .5), mw = fwidth(t * 60. / 6.283), tall = step(.5, fract(floor(t * 60. / 6.283) / 5. + .01) * 5. < 1. ? 1. : 0.);

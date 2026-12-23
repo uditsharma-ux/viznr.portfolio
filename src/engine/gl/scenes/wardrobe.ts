@@ -66,8 +66,8 @@ const CLOTH_FS = /* glsl */ `
 ${LIGHT}
 in vec2 vUv, vW; in float vFold; out vec4 o; uniform sampler2D uMap; uniform float uHover, uOn, uFlip;
 void main(){
-  vec4 t = texture(uMap, vec2(vUv.x, vUv.y)); if (t.a < .004) discard;
-  vec2 p = inRoom(vW); float d = dusk();
+  vec4 t = texture(uMap, vUv); vec2 p = inRoom(vW); if (t.a < .004 || p.y < 0. || p.y > 1.) discard;
+  float d = dusk();
   vec3 c = t.rgb * mix(vec3(1.), vec3(.80, .66, .62), d) * (1. + vFold * .16);
   c += t.rgb * sun(p) * .30 + t.a * sun(p) * .030;
   c += (t.rgb * 1.05 + t.a * .022) * vec3(1., .62, .42) * lamp(p) * .62;
@@ -78,6 +78,7 @@ const CAST_FS = /* glsl */ `
 ${LIGHT}
 in vec2 vUv, vW; in float vFold; out vec4 o; uniform sampler2D uMap; uniform float uOn, uSoft;
 void main(){
+  float in_ = inRoom(vW).y; if (in_ < 0. || in_ > 1.) discard; // nothing leaves the room, not even a shadow
   if (any(lessThan(vUv, vec2(-.12))) || any(greaterThan(vUv, vec2(1.12)))) discard;
   float a = 0.; for (int i = 0; i < 8; i++) { float k = float(i) * 2.4, r = sqrt((float(i) + .5) / 8.) * .035; vec2 u = vUv + vec2(cos(k), sin(k)) * r; a += textureLod(uMap, u, uSoft).a * step(0., u.x) * step(u.x, 1.) * step(0., u.y) * step(u.y, 1.); }
   a = a / 8. * mix(.30, .52, dusk()) * uOn; o = vec4(vec3(.055, .022, .020) * a, a);

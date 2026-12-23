@@ -15,16 +15,20 @@ const out = new URL("../docs/evidence/", import.meta.url).pathname;
 const wide = { w: 1280, h: 720 }, phone = { w: 390, h: 844, touch: true };
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
-/** `y` is a share of the page, or window heights after the tablet section when `s` is set. */
+/**
+ * `y` is a share of the page, `s` counts window heights after the tablet
+ * section, and `lx` is a share of the flagship chapter.
+ */
 const clips = {
-  "home-medium": { ...wide, secs: 44, y: (t) => t },
-  "home-slow": { ...wide, secs: 14, s: (t) => 2.2 + t * 2.6 },
+  "home-medium": { ...wide, secs: 50, y: (t) => t },
+  "flagship": { ...wide, secs: 18, lx: (t) => -0.12 + t * 1.2 },
+  "home-slow": { ...wide, secs: 16, s: (t) => 5 + t * 8.6 },
   "home-fast": { ...wide, secs: 7, y: (t) => ease(t) },
-  "home-reverse": { ...wide, secs: 16, s: (t) => 46.6 - t * 46.6 },
+  "home-reverse": { ...wide, secs: 18, s: (t) => 46.6 - t * 46.6 },
   // A simulation with a memory, so it cannot be cut into parts.
   "hero-pointer": { ...wide, secs: 6, workers: 1, y: () => 0, pointer: (t) => [0.5 + 0.32 * Math.cos(t * 11), 0.6 + 0.24 * Math.sin(t * 17)] },
   "about-medium": { ...wide, route: "/about", secs: 16, y: (t) => t },
-  "home-phone": { ...phone, secs: 24, y: (t) => t },
+  "home-phone": { ...phone, secs: 30, y: (t) => t },
 };
 
 async function part(c, index, count, dir) {
@@ -37,8 +41,8 @@ async function part(c, index, count, dir) {
     await p.evaluate(() => { for (let k = 0; k < 6; k++) window.__vizrn.step(1 / 20); });
     await p.waitForTimeout(25);
   }
-  const place = await p.evaluate(() => ({ goal: (document.querySelector("[data-goal]")?.getBoundingClientRect().top ?? 0) + scrollY, h: innerHeight, max: window.__vizrn.scroll.max }));
-  const at = (f) => { const t = Math.min(1, Math.max(0, f / (total - 1))); return c.s ? place.goal + c.s(t) * place.h : c.y(t) * place.max; };
+  const place = await p.evaluate(() => ({ goal: (document.querySelector("[data-goal]")?.getBoundingClientRect().top ?? 0) + scrollY, h: innerHeight, max: window.__vizrn.scroll.max, lx: (() => { const g = document.querySelector("[data-lx]"); return g ? [g.getBoundingClientRect().top + scrollY, g.offsetHeight - innerHeight] : [0, 0]; })() }));
+  const at = (f) => { const t = Math.min(1, Math.max(0, f / (total - 1))); return c.lx ? place.lx[0] + c.lx(t) * place.lx[1] : c.s ? place.goal + c.s(t) * place.h : c.y(t) * place.max; };
   const move = async (f) => { if (c.pointer) { const [x, y] = c.pointer(f / total); await p.mouse.move(x * c.w, y * c.h); } };
   // Run up to the first frame, so everything that lags behind the scroll has settled into it.
   for (let f = from - 30; f < from; f++) { await move(f); await p.evaluate(([y, dt]) => { const e = window.__vizrn; e.dry = true; e.jump(y); e.step(dt); e.dry = false; }, [at(f), 1 / FPS]); }

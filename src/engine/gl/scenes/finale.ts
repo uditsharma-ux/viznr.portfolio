@@ -2,14 +2,14 @@ import * as THREE from "three";
 import { mulberry } from "../../math";
 import { material, type Uniforms } from "../glsl";
 
-/** Die-cut stickers slap onto the glass of the camera, bokeh drifts behind. */
+/** Die-cut stickers press onto the glass of the camera, bokeh drifts behind. */
 const STICKER_VS = /* glsl */ `
 in vec3 position; in vec2 uv; in vec4 iAt, iInfo; in vec2 iTall; uniform float uIn, uTime, uTall; uniform vec2 uView, uPointer; uniform float uRise, uFront;
 out vec2 vUv, vP; out float vPop, vTilt; flat out float vCell;
 void main(){
   // iAt: x, y (fraction of half view), depth, size    iInfo: cell, delay, angle, seed
   float t = sat((uIn - iInfo.y * .72) / .20);
-  float pop = t <= 0. ? 0. : 1. + 2.7 * pow(t - 1., 3.) + 1.7 * pow(t - 1., 2.);
+  float b = t - 1., pop = t <= 0. ? 0. : 1. + 2.7 * b * b * b + 1.7 * b * b;
   float a = iInfo.z + (1. - t) * (iInfo.w - .5) * 5. + sin(uTime * (.5 + iInfo.w * .5) + iInfo.w * 20.) * .055;
   vec2 q = position.xy * pop; float k = iAt.w * min(uView.x * .62, uView.y);
   // the sheet curls while it lands

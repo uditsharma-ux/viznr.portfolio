@@ -98,7 +98,7 @@ vec3 film(vec2 uv){
     vec2 p = (uv - .5) * k * 2.; float a = atan(p.y, p.x);
     float r = length(p * vec2(1., 1.04)) / uRingR;
     float patchy = .10 + 1.5 * noise(vec2(cos(a) * 1.7 + 4., sin(a) * 1.7 + uTime * .12)) * noise(vec2(cos(a) - uTime * .05, sin(a) + 7.));
-    vec3 band = exp(-pow((vec3(r) - vec3(.965, 1.0, 1.04)) / vec3(.050,.060,.078), vec3(2.)));
+    vec3 band = exp(-sq((vec3(r) - vec3(.965, 1.0, 1.04)) / vec3(.050,.060,.078)));
     vec3 veil = vec3(.10,.20,.38) * exp(-max(r - 1.03, 0.) * 5.5) * step(1.03, r) + vec3(.10,.20,.38) * smoothstep(.96, 1.03, r) * step(r, 1.03);
     c += (band * vec3(.20,.15,.22) + veil * .30) * patchy * uRing * .62;
     c += uHaze * smoothstep(.25, 1.8, r);
