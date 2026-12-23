@@ -1,6 +1,6 @@
 # Art direction
 
-The second pass over VIZNR 2.0, on the branch `art-direction`. The scroll system, the order of the shot, the glass and the way everything runs backwards are as they were in the reviewed version, which is kept on the branch `checkpoint/vizrn-2.0`.
+The second pass over VIZNR 2.0, made on the branch `art-direction` and since merged into `main`. The scroll system, the order of the shot, the glass and the way everything runs backwards are as they were in the reviewed version, which is kept on the branch `checkpoint/vizrn-2.0`.
 
 | Asked for | What changed |
 | --- | --- |

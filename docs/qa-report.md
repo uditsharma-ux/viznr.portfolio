@@ -1,6 +1,6 @@
 # QA report
 
-December 2026, for the branch `art-direction`. The version reviewed before it is on `checkpoint/vizrn-2.0`.
+December 2026, for the art direction pass, since merged into `main`. The version reviewed before it is on `checkpoint/vizrn-2.0`.
 
 Everything here was checked on a Linux container with four processor cores and **no graphics card**: Chromium drew every WebGL frame in software. That is enough to check what is on the screen, what the scroll does and whether things work. It is not enough to say how smoothly the site runs, so no frame rate is given.
 
