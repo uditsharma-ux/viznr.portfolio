@@ -55,7 +55,7 @@ if (wants("og")) {
     .t{display:flex;justify-content:space-between;align-items:flex-start;font-size:25px;line-height:1.3;font-weight:450}
     h1{font-size:33px;font-weight:450;line-height:1.14;width:640px;letter-spacing:-.035em}
     .b{flex:1;margin-top:34px;border-radius:26px;background:#000 url(${data(join(pub, "stills/hero.webp"), "image/webp")}) center/cover}</style>
-    <div class="t"><svg viewBox="0 0 129 27" width="190">${V}</svg><h1>Udeet Kumar Sharma<br>Product Designer &amp; Creative Technologist</h1></div><div class="b"></div>`);
+    <div class="t"><svg viewBox="0 0 129 27" width="190">${V}</svg><h1>Udeet Kumar Sharma<br>UI/UX &amp; Product Designer</h1></div><div class="b"></div>`);
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: join(pub, "og.jpg"), type: "jpeg", quality: 88 });
   await p.setViewportSize({ width: 180, height: 180 });

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { routes } from "./helpers";
 
 const titles: Record<string, RegExp> = {
-  "/": /^Udeet Kumar Sharma — Product Designer & Creative Technologist \| VIZNR$/,
+  "/": /^Udeet Kumar Sharma — UI\/UX & Product Designer \| VIZNR$/,
   "/projects/linguistics": /LINGUISTICS/,
 };
 

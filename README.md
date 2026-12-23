@@ -93,7 +93,7 @@ Onest and Playfair Display are used under the SIL Open Font License 1.1. The com
 
 ## Author
 
-Udeet Kumar Sharma, Product Designer & Creative Technologist, Delhi, India
+Udeet Kumar Sharma, UI/UX & Product Designer, Delhi, India
 
 - [LinkedIn](https://www.linkedin.com/in/udeetkumarux/)
 - [Behance](https://www.behance.net/udeetsharma)

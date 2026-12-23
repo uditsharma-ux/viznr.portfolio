@@ -39,7 +39,7 @@ export default function Home() {
             <div className="reel__thumb" data-reel-thumb />
             <div className="reel__copy">
               <Copy>
-                I&apos;m Udeet, a product designer exploring how design, technology and AI can make everyday decisions easier. I take ideas from early research and interaction design through prototyping and live development.
+                I&apos;m Udeet, a UI/UX and product designer exploring how design, technology and AI can make everyday decisions easier. I take ideas from early research and interaction design through prototyping and live development.
               </Copy>
               <div data-fx="rise">
                 <Go href="/about" className="pill pill--fill">

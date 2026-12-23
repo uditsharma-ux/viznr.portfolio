@@ -9,13 +9,13 @@ export const HERE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_ENV 
 export const profile = {
   name: "Udeet Kumar Sharma",
   brand: "VIZNR",
-  role: "Product Designer & Creative Technologist",
+  role: "UI/UX & Product Designer",
   place: "Delhi, India",
   email: "uditsharma2526@gmail.com",
   headline: "I design digital products that make complex experiences feel simple.",
-  title: "Udeet Kumar Sharma — Product Designer & Creative Technologist | VIZNR",
+  title: "Udeet Kumar Sharma — UI/UX & Product Designer | VIZNR",
   description:
-    "Explore the product design, AI experiences, interaction design and creative development work of Udeet Kumar Sharma, a product designer based in Delhi, India.",
+    "Explore the product design, AI experiences, interaction design and creative development work of Udeet Kumar Sharma, a UI/UX and product designer based in Delhi, India.",
   links: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/udeetkumarux/" },
     { label: "Behance", href: "https://www.behance.net/udeetsharma" },
@@ -40,7 +40,7 @@ export const nav = [
 export const about = {
   headline: ["Curiosity shapes", "the way I design."],
   copy: [
-    "I'm Udeet Kumar Sharma, a product designer based in Delhi, India.",
+    "I'm Udeet Kumar Sharma, a UI/UX and product designer based in Delhi, India.",
     "I explore how people interact with digital products and how thoughtful design can make complex tasks easier to understand.",
     "My work spans product design, visual identity, interaction design and creative development.",
     "I'm particularly interested in AI experiences that give people clarity, confidence and control over their decisions.",
