@@ -24,7 +24,7 @@ One motion language: things have weight, they arrive late and settle once, and t
 
 | `s` (window heights) | Chapter | Camera | Figure | Page |
 | --- | --- | --- | --- | --- |
-| before 0 | Hero, headline, film, LINGUISTICS, work | Hero camera reacts to the pointer | none | Native flow; the LINGUISTICS chapter is pinned for 5.4 windows |
+| before 0 | Hero, headline, film, LINGUISTICS, work | Hero camera reacts to the pointer | none | Native flow; the LINGUISTICS chapter is pinned for 5 windows |
 | 0 to 3.7 | Tablet | Moves through the glass from 2.2 to 3.7 | Says hello, then floats | Page scales and turns with the tablet |
 | 3.7 to 14.8 | Void | Close, then pulls back from 2.4 to 12 units | Ponders on the right, presses on the left, presents in the middle | Three sentences: 5.8 to 8.2 on the left, 8.4 to 10.5 on the right, 10.8 to 14.1 above and below |
 | 14.8 to 19.4 | Frame | 74 degree lens, fast | Pulled in backwards, then glides | none |

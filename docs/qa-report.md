@@ -1,6 +1,8 @@
 # QA report
 
-December 2026. Everything here was checked on a Linux container with four processor cores and **no graphics card**: Chromium drew every WebGL frame in software. That is enough to check what is on the screen, what the scroll does and whether things work. It is not enough to say how smoothly the site runs, so no frame rate is given.
+December 2026, for the branch `art-direction`. The version reviewed before it is on `checkpoint/vizrn-2.0`.
+
+Everything here was checked on a Linux container with four processor cores and **no graphics card**: Chromium drew every WebGL frame in software. That is enough to check what is on the screen, what the scroll does and whether things work. It is not enough to say how smoothly the site runs, so no frame rate is given.
 
 ## Result
 
@@ -9,63 +11,60 @@ December 2026. Everything here was checked on a Linux container with four proces
 | `npm run lint` | No errors or warnings |
 | `npm run typecheck` | No errors |
 | `npm run build` | 15 static pages |
-| `npm test`, against the production build | 48 of 48 pass |
+| `npm test`, local production build | 50 of 50 pass |
+| The same suite against the deployed preview | 50 of 50 pass |
 
 ## What the tests cover
 
 | File | Covers |
 | --- | --- |
 | `content.spec.ts` | Every route as finished HTML: status, one main heading, title, description, canonical, share image, structured data; real 404s; sitemap and robots; no phone number; no résumé link while the file is missing; every local link and picture resolves |
-| `scroll.spec.ts` | Length of the shot; scrolling back gives exactly the same positions as scrolling forward, at nine points; wheel and a fast throw from end to end; keyboard and in-page links |
-| `interaction.spec.ts` | Menu, focus and Escape; opening a project and Back to the same position; next page by pushing on and by click; sound choice remembered; showreel play, pause, seek, mute and close; copy email; the LINGUISTICS demo |
-| `fallback.spec.ts` | Reduced motion, no WebGL, failed models and textures, no JavaScript |
+| `scroll.spec.ts` | Length of the shot; scrolling back gives exactly the same positions as scrolling forward, at thirteen points; wheel and a fast throw from end to end; keyboard and in-page links |
+| `interaction.spec.ts` | Menu, focus and Escape; opening a project and Back to the same position; next page by pushing on and by click; sound choice remembered; showreel play, pause, seek, mute and close; the flagship's clock, totals and swaps; copy email; the LINGUISTICS demo |
+| `fallback.spec.ts` | Reduced motion, no WebGL, failed models and textures, a graphics context that is taken away and given back, no JavaScript |
 | `layout.spec.ts` | Every route at ten window sizes from 360 × 800 to 1920 × 1080, one of them a landscape phone, without sideways overflow, and axe for WCAG 2.0, 2.1 and 2.2 at A and AA |
 | `phone.spec.ts` | The menu by touch, target sizes, stacked sections |
 
-## Page loads
+## Loading
 
-`node scripts/measure.mjs`, production build, served and loaded on the same machine, no network throttling. Your visitors have a network and a graphics card, so treat these as relative.
+Time until everything the opening shot needs has arrived and compiled, on the deployed copies, with the connection held to the speed shown. One run each, from a data centre, so read them as a comparison.
 
-| | Desktop, 1440 × 900 | Phone, emulated Pixel 7 | Target |
-| --- | --- | --- | --- |
-| Largest contentful paint | 120 to 628 ms | 104 to 168 ms | under 2.5 s |
-| Layout shift | 0 on all six pages | 0 on all six pages | under 0.1 |
-| JavaScript, compressed | 448 kB | 378 to 448 kB | |
-| Everything, first view | 0.7 to 1.3 MB | 0.6 to 1.2 MB | |
+| | Reviewed version | This version |
+| --- | --- | --- |
+| Desktop, 20 Mbps | 1.7 s | 1.5 s |
+| Phone, fast 4G, 9 Mbps | 1.6 s | 1.6 s |
+| Phone, slow 4G, 1.6 Mbps | 7.0 s | 7.0 s |
 
-Two cautions. The browser counts text as painted when it is behind the loader, so these times are earlier than what a visitor sees. And the loader itself took 2.5 to 17 s here, almost all of it software drawing of the opening shot; loading and compiling took about 1.7 s on the home page.
+About a second of opening animation follows. Pictures from later in the page load after it, in the order they are reached.
 
-**Not measured:** frames per second, interaction delay (INP) and memory on real devices. Check these on a laptop with a graphics card and on two real phones before launch. Chrome's performance panel and [PageSpeed Insights](https://pagespeed.web.dev) on a preview deployment will give them.
+Layout shift is 0 on all six pages measured, on desktop and phone. The browser reports the largest contentful paint at 0.2 to 0.4 s on the deployed copy, but it counts text that is still behind the loader, so the times above are the honest ones.
 
-The site adapts by itself: three quality tiers, a cap on pixel density, a further drop in resolution when frames run slow, nothing drawn behind the loader, and no drawing in a hidden tab.
+## Scrolling
 
-## Refinement passes
+| Script work per frame, whole home page | Reviewed version | This version |
+| --- | --- | --- |
+| Desktop, 95 of 100 frames under | 0.9 ms | 1.0 ms |
+| Phone, 95 of 100 frames under | 0.7 ms | 0.8 ms |
+| Slowest single frame | 6.6 ms | 7.9 ms |
 
-### 1. Structure and layout
+A frame at 60 Hz has 16.7 ms. The drawing itself could only be compared, in software, scene against scene: the opening sculpture costs 6% less than before despite its new materials, the closing scene 22% less, and the others stay within about 12% either way.
 
-Compared with the reference at the same window size, section by section, for length, margins, grid and order.
+**Not measured:** frames per second, interaction delay (INP), memory and heat on real devices. These need a real graphics card. The site adapts by itself: three quality tiers, a cap on pixel density, a further drop in resolution when frames run slow, nothing drawn behind the loader and no drawing in a hidden tab.
 
-- The home page came out at 50,212 px against 50,844 px.
-- Several large titles ran off phones or into their neighbours; sizes were set again for narrow windows.
-- Projects was 17 px too wide on a landscape phone.
-- The name block was dark on dark over the hero on landscape phones.
+## Defects found and fixed in this pass
 
-### 2. Type, colour and content
+- **Undefined maths in five shaders.** Negative numbers were raised to a power, which graphics cards are free to answer differently. A sticker ballooned here; on some phones it could have vanished. Two of the five were already in the reviewed version.
+- **A lost graphics context froze the page on black.** Phones take it from pages in the background. Drawing now resumes when it comes back, and the still page takes over if it does not.
+- New pictures held up the opening by 0.7 s on fast 4G and 2.8 s on slow 4G. They now load afterwards.
+- The new sculpture cost half as much again as the old one. It now lights each pixel once and only looks at its nearest neighbours.
+- After a long jump, scenes above kept leftover states. They now settle on their first or last frame.
+- The white-out turned grey before it turned white.
+- The closing button leaked onto every phone screen, and the headline landed on the character's face.
+- The skirt's spoken name did not match its label.
 
-- About was black on black with reduced motion. This was the most serious defect of the pass.
-- Captions on FIZZO were too faint.
-- Names read out for project cards and the showreel button did not match the words on them.
-- Concept renders were grainy; rendered again and cleaned.
+## A false alarm worth recording
 
-### 3. Motion, WebGL and timing
-
-The journey was compared with the recording at 25 points.
-
-- The web at the end of the tunnel was too even and had a hole in the middle. It is now a cage with dark gaps, a few hot members and a core that burns to white.
-- The lens ring was too strong.
-- **The showreel's controls ignored the mouse**, because the player inherited a setting from the section around it. Escape also failed to return focus to the button. Both fixed.
-- Project pages jumped by 0.6 while loading, because the sideways layout arrived late. It is now chosen before the first paint.
-- The hero was being drawn behind the loader, unseen.
+The keyboard test failed now and then. It turned out that a browser drops scroll keys on *any* page whose frames take a quarter of a second, which is what software drawing costs here: an empty test page lost 9 of 18, this site lost none of 18 without WebGL. The test now runs where frames are light, and passed 21 times out of 21.
 
 ## Seen by eye
 
@@ -73,15 +72,14 @@ Films in [`evidence/`](evidence), made by `node scripts/evidence.mjs`. The frame
 
 | Film | Shows |
 | --- | --- |
-| `home-medium` | The whole home page in 44 seconds |
-| `home-slow` | The move through the tablet's glass |
+| `home-medium` | The whole home page in 50 seconds |
+| `flagship` | One skirt, two plans, one day |
+| `home-slow` | The three sentences and the way into the tunnel |
 | `home-fast` | The whole page thrown in 7 seconds |
 | `home-reverse` | The immersive sequence backwards |
 | `hero-pointer` | The cursor pushing the hero pieces, and its wake |
 | `about-medium` | The About page |
 | `home-phone` | The home page at 390 × 844 |
-
-Also looked at as stills: all routes on desktop and phone, the home page on a tablet and a landscape phone, the menu, LINGUISTICS with its demo, reduced motion, and the showreel.
 
 ## Known limits
 

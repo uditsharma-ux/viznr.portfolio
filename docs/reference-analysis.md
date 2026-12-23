@@ -24,7 +24,7 @@ Not observed on the reference, so designed here without a model to follow: the l
 
 | | Reference at 1440 × 900 | This site at 1440 × 900 |
 | --- | --- | --- |
-| Home length | 50,844 px | 56,058 px, of which 5,760 px is the LINGUISTICS chapter |
+| Home length | 50,844 px | 55,698 px, of which 5,400 px is the LINGUISTICS chapter |
 | Margins | 5vw | 5vw |
 | Grid | 12 columns of 81.6 px, 2vw gutters | Same |
 | Page colour | `#f0f1fa` | `#f0f1fa` |

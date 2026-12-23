@@ -72,7 +72,7 @@ To change words, edit `src/content`. To add the résumé, save it as `public/Ude
 
 ## Deploy
 
-The site is ready for Vercel: import the repository and accept the defaults. Details, and how to try it without touching the current site, are in [docs/deployment.md](docs/deployment.md).
+Every push builds on Vercel, in a project separate from the live site. The addresses, and how to accept a branch or replace the live site, are in [docs/deployment.md](docs/deployment.md).
 
 ## Documents
 

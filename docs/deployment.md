@@ -1,15 +1,22 @@
 # Deployment
 
-Nothing has been deployed. The current site at https://vizrn.vercel.app is untouched, and this repository is not connected to it.
+The live site at https://vizrn.vercel.app is a different Vercel project (`vizrn`, from the repository `portfolio`) and has not been touched.
 
-## Try it first, without touching the live site
+## Where things are
 
-1. In Vercel, choose **Add New, Project** and import `uditsharma-ux/port`.
-2. Give the project a **new** name, for example `vizrn-2`. Do not pick the existing project.
-3. Accept the defaults. `vercel.json` already names the framework and the install and build commands.
-4. Set `NEXT_PUBLIC_SITE_URL` to the address Vercel gives it, then redeploy, so links and share images point at the preview and not at the live site.
+This repository is connected to its own Vercel project, `vizrn-v2`.
 
-Keep the preview private with Vercel Authentication (Project, Settings, Deployment Protection) until you are ready.
+| Branch | Address |
+| --- | --- |
+| `main` | https://vizrn-v2.vercel.app |
+| `art-direction` | https://vizrn-v2-git-art-direction-linguistic4.vercel.app |
+| any other | its own preview, on every push |
+
+Both are open without a login, so that they can be tried on any device. Branch previews tell search engines not to list them. To close them again, turn on Vercel Authentication under Project, Settings, Deployment Protection.
+
+A preview works out its own address for links and share images. `NEXT_PUBLIC_SITE_URL` is only needed for a permanent address other than `vizrn.vercel.app`.
+
+To accept the art direction, merge `art-direction` into `main`. To go back, `checkpoint/vizrn-2.0` holds the version before it.
 
 ## Replace the live site
 
