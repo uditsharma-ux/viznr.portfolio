@@ -21,13 +21,14 @@ const clips = {
   "home-slow": { ...wide, secs: 14, s: (t) => 2.2 + t * 2.6 },
   "home-fast": { ...wide, secs: 7, y: (t) => ease(t) },
   "home-reverse": { ...wide, secs: 16, s: (t) => 46.6 - t * 46.6 },
-  "hero-pointer": { ...wide, secs: 6, y: () => 0, pointer: (t) => [0.5 + 0.32 * Math.cos(t * 11), 0.6 + 0.24 * Math.sin(t * 17)] },
+  // A simulation with a memory, so it cannot be cut into parts.
+  "hero-pointer": { ...wide, secs: 6, workers: 1, y: () => 0, pointer: (t) => [0.5 + 0.32 * Math.cos(t * 11), 0.6 + 0.24 * Math.sin(t * 17)] },
   "about-medium": { ...wide, route: "/about", secs: 16, y: (t) => t },
   "home-phone": { ...phone, secs: 24, y: (t) => t },
 };
 
-async function part(name, c, index, dir) {
-  const total = Math.round(c.secs * FPS), from = Math.floor((index * total) / WORKERS), to = Math.floor(((index + 1) * total) / WORKERS);
+async function part(c, index, count, dir) {
+  const total = Math.round(c.secs * FPS), from = Math.floor((index * total) / count), to = Math.floor(((index + 1) * total) / count);
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const p = await b.newPage({ viewport: { width: c.w, height: c.h }, hasTouch: !!c.touch, isMobile: !!c.touch });
   await p.goto(`http://localhost:${port}${c.route ?? "/"}?qa&q=medium&dpr=1`);
@@ -55,7 +56,8 @@ for (const [name, c] of Object.entries(clips)) {
   const started = Date.now(), dir = join(tmpdir(), `vizrn-evidence-${name}`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  await Promise.all(Array.from({ length: WORKERS }, (_, i) => part(name, c, i, dir)));
+  const count = c.workers ?? WORKERS;
+  await Promise.all(Array.from({ length: count }, (_, i) => part(c, i, count, dir)));
   const size = c.touch ? "scale=390:-2" : "scale=960:-2";
   execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(dir, "%05d.jpg"), "-vf", size, "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(out, `${name}.mp4`)]);
   const step = Math.max(1, Math.round((c.secs * FPS) / 24));

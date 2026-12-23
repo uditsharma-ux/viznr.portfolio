@@ -67,6 +67,7 @@ export async function mountHome() {
   let crossed = 0;
   const btn = $("[data-reel-btn]");
   const play = btn.querySelector<HTMLElement>(".play")!;
+  const words = [btn.firstElementChild as HTMLElement, play.nextElementSibling as HTMLElement];
   const cloth = new Cloth(s, $("[data-reel-thumb]"), $("[data-reel-media]"), $(".reel__sticky"), $("[data-reel-stage]"), "/work/reel/poster.webp", "/work/reel/preview.mp4");
   const marks = [...$("[data-reel-media]").querySelectorAll<HTMLElement>(".cross")];
   const hot = () => (cloth.hot = true);
@@ -79,6 +80,13 @@ export async function mountHome() {
       crossed = damp(crossed, cloth.p > 0.985 ? 1 : 0, 3, f.dt);
       const k = ease.out3(range(cloth.p, 0.72, 1));
       play.style.transform = `scale(${k.toFixed(3)})`;
+      // The words arrive with the film, closed up, and the button pushes them apart.
+      const shut = (1 - k) * 0.72;
+      words.forEach((w, i) => {
+        const by = `${((i ? -1 : 1) * shut).toFixed(3)}em`;
+        w.style.transform = mobile ? `translate3d(0,${by},0)` : `translate3d(${by},0,0)`;
+        w.style.opacity = range(cloth.p, 0.42, 0.68).toFixed(3);
+      });
       btn.style.pointerEvents = cloth.p > 0.6 ? "auto" : "none";
       marks.forEach((c, i) => {
         const q = ease.out3(range(crossed, (i % 5) * 0.12, (i % 5) * 0.12 + 0.5));

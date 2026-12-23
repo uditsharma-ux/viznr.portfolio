@@ -208,6 +208,9 @@ export class Monitor {
   set light(v: number) {
     this.body.uniforms.uGlow.value = v;
     this.stand.uniforms.uGlow.value = v * 1.6;
+    // The picture is what lights the stand; once the glass is gone it sinks into the dark.
+    (this.stand.uniforms.uBase.value as THREE.Vector3).set(0.24, 0.25, 0.29).multiplyScalar(0.05 + 0.95 * Math.min(1, v));
+    this.stand.uniforms.uRough.value = 0.5 + 0.5 * (1 - Math.min(1, v));
     (this.glow.material as THREE.RawShaderMaterial).uniforms.uGlow.value = v;
   }
   set picture(v: number) {

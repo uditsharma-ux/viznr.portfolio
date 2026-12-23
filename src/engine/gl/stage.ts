@@ -152,7 +152,7 @@ export class Stage {
     const r = this.renderer;
     this.adapt(f.dt);
     for (const a of this.actors) a.update?.(f);
-    if (engine.dry) return;
+    if (engine.dry || engine.covered) return;
     this.fluid.update(r, f);
     for (const a of this.actors) a.prerender?.(r, f);
     r.setRenderTarget(this.composite);

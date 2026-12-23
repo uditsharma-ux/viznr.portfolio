@@ -27,6 +27,8 @@ class Engine {
   qa = false;
   /** QA only: advance everything without drawing. */
   dry = false;
+  /** Set while the loader hides everything: nothing is drawn that cannot be seen. */
+  covered = false;
 
   private updaters: { fn: Updater; order: number }[] = [];
   private resizers = new Set<() => void>();

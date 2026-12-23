@@ -31,7 +31,12 @@ export function Loader() {
     let ready = false;
     let announced = false;
     engine.lock("loader");
-    const offReady = engine.on("ready", () => (ready = true));
+    engine.covered = true;
+    // Drawing starts while the count runs out, so the first heavy frames stay hidden.
+    const offReady = engine.on("ready", () => {
+      ready = true;
+      engine.covered = false;
+    });
     skip.onclick = () => (forced = true);
 
     const draw = (scale: number, turn: number, cx: number, cy: number) => {
@@ -67,6 +72,7 @@ export function Loader() {
       if (t > 9 && out < 0) skip.classList.add("is-on");
       if (out < 0 && ((ready && n >= 100 && t > 0.5) || forced)) {
         out = 0;
+        engine.covered = false;
         engine.emit("reveal");
       }
       const size = clamp(h * 0.085, 54, 92);
@@ -103,6 +109,7 @@ export function Loader() {
     return () => {
       off();
       offReady();
+      engine.covered = false;
       engine.unlock("loader");
     };
   }, []);
