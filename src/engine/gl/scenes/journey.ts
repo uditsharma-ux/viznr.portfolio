@@ -139,14 +139,15 @@ void main(){
   o = vec4(c, 1. - smoothstep(-aa, aa, d));
 }`;
 
+/** One light for each place in the tunnel: frame, hall, lens, web. */
 const PALETTES = [
-  { a: [1, 1, 1], b: [0.22, 1, 0.72], tint: [0.8, 0.95, 1], haze: [0.0004, 0.001, 0.0014], key: [0.9, 1.0, 1.05] },
-  { a: [1, 0.10, 0.10], b: [0.12, 0.95, 0.85], tint: [1.2, 0.42, 0.42], haze: [0.040, 0.0020, 0.004], key: [1.1, 0.5, 0.5] },
-  { a: [0.06, 1, 0.46], b: [0.82, 1, 0.07], tint: [0.35, 1.7, 0.75], haze: [0.004, 0.062, 0.016], key: [0.4, 1.1, 0.6] },
+  { a: [1, 1, 1], b: [0.30, 1, 0.80], tint: [0.8, 0.95, 1], haze: [0.0004, 0.001, 0.0014], key: [0.9, 1.0, 1.05] },
+  { a: [1.15, 0.78, 0.46], b: [0.72, 0.10, 0.17], tint: [1.1, 0.62, 0.5], haze: [0.010, 0.0022, 0.0026], key: [1.25, 0.98, 0.78] },
+  { a: [0.42, 0.68, 1.25], b: [1.2, 0.62, 0.20], tint: [0.5, 0.7, 1.2], haze: [0.0012, 0.003, 0.011], key: [0.8, 0.95, 1.2] },
   { a: [1, 0.10, 0.44], b: [0.20, 0.55, 1], tint: [1.7, 0.45, 1.35], haze: [0.036, 0.006, 0.040], key: [1.1, 0.6, 0.9] },
 ];
 
-export type JourneyAssets = { figure: THREE.BufferGeometry; rig: Rig; stickers: THREE.Texture };
+export type JourneyAssets = { figure: THREE.BufferGeometry; rig: Rig; stickers: THREE.Texture; hall: THREE.Texture };
 
 /**
  * Everything between "useful products" and the footer, as one continuous shot.
@@ -174,17 +175,24 @@ export class Journey implements Actor {
   private bloom: Bloom;
   private show: THREE.Mesh;
   private u: Uniforms;
-  private pal = PALETTES[0];
   private narrow = 0;
   private unit = 1;
   private look = { x: 0, y: 0 };
+  /** The eyes: quicker than the head, and they can be told where to look. */
+  private eye = { x: 0, y: 0 };
+  private stride = 0;
+  private tint = new THREE.Vector3();
   private clear = new THREE.Color(0, 0, 0);
   private daylight = new THREE.Color(0.7, 0.85, 1.9);
 
   constructor(private stage: Stage, assets: JourneyAssets) {
     const tier = stage.tier;
     this.figure = new Figure(assets.figure, assets.rig);
-    this.tunnel = new Tunnel(tier === "high" ? 27 : 22, tier === "high" ? 6200 : tier === "medium" ? 3400 : 1900);
+    this.tunnel = new Tunnel(tier === "high" ? 27 : 22, tier === "high" ? 6200 : tier === "medium" ? 3400 : 1900, assets.hall);
+    PALETTES.forEach((p, i) => {
+      this.tunnel.u.uPA.value[i].fromArray(p.a);
+      this.tunnel.u.uPB.value[i].fromArray(p.b);
+    });
     this.corridor = new Corridor(21);
     this.finale = new Finale(assets.stickers, tier === "low" ? 40 : 90);
     this.voidScene.add(this.tunnel.group, this.figure.root);
@@ -231,7 +239,7 @@ export class Journey implements Actor {
     }
     // In a portrait window the shot is framed from further back.
     this.narrow = 1 - range(aspect, 0.5, 1.25);
-    this.unit = lerp(1, 1.62, this.narrow);
+    this.unit = lerp(1, 1.34, this.narrow);
     const height = 2 * C.room.glass * this.unit * Math.tan((C.room.fov / 2) * RAD);
     if (this.monitor) {
       this.room.remove(this.monitor.group);
@@ -259,6 +267,9 @@ export class Journey implements Actor {
     const p = engine.pointer;
     this.look.x = damp(this.look.x, p.active && p.fine ? p.sx : 0, 3, f.dt);
     this.look.y = damp(this.look.y, p.active && p.fine ? p.sy : 0, 3, f.dt);
+    const near = p.active && p.fine && p.still < 4 ? 1 : 0;
+    this.eye.x = damp(this.eye.x, clamp(at(T.gaze.x, s) + near * p.nx * 0.9, -1, 1), 11, f.dt);
+    this.eye.y = damp(this.eye.y, clamp(at(T.gaze.y, s) + near * p.ny * 0.7, -1, 1), 11, f.dt);
 
     u.uTime.value = f.time;
     u.uFull.value = this.zoom >= 1 ? 1 : 0;
@@ -282,10 +293,12 @@ export class Journey implements Actor {
     const a = Math.sin(t * 0.8) * 3.2 * free;
     const b = Math.sin(t * 0.63 + 1.7) * 3.6 * free;
     const drag = v * 16 * free;
-    const wave = range(s, 46.05, 46.4) * Math.sin(t * 5.2) * 17;
+    // three waves, a rest, three waves
+    const wave = range(s, 46.05, 46.4) * Math.sin(t * 7.4) * 15 * range(Math.sin(t * 1.05) + 0.55, 0, 0.5);
     return {
       head: [-this.look.y * 13 + Math.sin(t * 0.5) * 1.5, this.look.x * 26, 0],
-      chest: [Math.sin(t * 1.25) * 0.9, this.look.x * 6, 0],
+      spine: [Math.sin(t * 1.25 + 0.6) * 0.7, this.look.x * 4, 0],
+      chest: [Math.sin(t * 1.25) * 1.3, this.look.x * 6, 0],
       shoulderL: [drag, 0, a + Math.abs(drag) * 0.5],
       shoulderR: [drag * 0.8, 0, -b - Math.abs(drag) * 0.5],
       elbowL: [-Math.abs(a) - 2, 0, 0],
@@ -306,7 +319,7 @@ export class Journey implements Actor {
     const F = this.figure;
     const G = T.figure;
     const open = at(C.tunnel.open, s);
-    const fov = lerp(C.void.fov, C.tunnel.fov, open);
+    const fov = at(C.tunnel.lens, s) + this.narrow * open * 12;
     const ratio = Math.tan((C.void.fov / 2) * RAD) / Math.tan((fov / 2) * RAD);
     const inTunnel = s > 14.4;
 
@@ -315,13 +328,16 @@ export class Journey implements Actor {
     cam.updateProjectionMatrix();
     const calm = 1 - open * 0.5;
     cam.position.set(at(C.void.swayX, s) + at(C.tunnel.swayX, s) + this.look.x * 0.10 * calm, at(C.void.swayY, s) + at(C.tunnel.swayY, s) + this.look.y * 0.07 * calm, 0);
-    cam.rotation.set(this.look.y * 0.012, -this.look.x * 0.016, at(C.tunnel.roll, s));
+    cam.rotation.set(this.look.y * 0.012 + at(C.tunnel.tilt, s), -this.look.x * 0.016 + at(C.tunnel.pan, s), at(C.tunnel.roll, s));
 
     const m = this.unit;
     const d = at(G.distance, s) * m * ratio;
-    const feet = (at(G.y, s) + 0.9) * m - 0.9 + Math.sin(f.time * 0.55) * 0.018;
+    // In a tall window the words sit above and the figure below, so it never moves aside.
+    const aside = 1 - this.narrow;
+    const low = this.narrow * range(s, 5.2, 6.2) * (1 - range(s, 10.4, 11.2)) * 0.46;
+    const feet = (at(G.y, s) + 0.9) * m - 0.9 - low + Math.sin(f.time * 0.55) * 0.018;
     F.pose(T.poses as PoseKey[], s, this.secondary(s, v, f, 1));
-    F.place(at(G.x, s) * m + cam.position.x * open, feet + cam.position.y * open, -d, at(G.yaw, s) + Math.sin(f.time * 0.35) * 2, at(G.pitch, s), at(G.roll, s) + Math.sin(f.time * 0.42) * 1.6);
+    F.place(at(G.x, s) * m * lerp(0.12, 1, aside) + cam.position.x * open, feet + cam.position.y * open, -d, at(G.yaw, s) + Math.sin(f.time * 0.35) * 2, at(G.pitch, s), at(G.roll, s) + Math.sin(f.time * 0.42) * 1.6);
 
     // light on the figure: cool daylight outside, the tunnel's own colours inside
     const k = at(T.tunnel.palette, s);
@@ -330,13 +346,11 @@ export class Journey implements Actor {
     const A = PALETTES[i];
     const B = PALETTES[i + 1];
     const mix = (n: "a" | "b" | "tint" | "haze" | "key", out: THREE.Vector3) => out.set(lerp(A[n][0], B[n][0], t), lerp(A[n][1], B[n][1], t), lerp(A[n][2], B[n][2], t));
-    this.pal = t < 0.5 ? A : B;
     const L = F.u;
     const lit = range(s, 15, 17.5);
     const core = at(T.tunnel.core, s);
     L.uTime.value = f.time;
-    L.uFace.value = at(T.face, s);
-    L.uFaceOn.value = 1;
+    F.mood(T.face, s, f.time, this.eye.x, this.eye.y);
     L.uKeyDir.value.set(-0.5, 0.72, 0.5).normalize();
     L.uKey.value.set(1.75, 1.8, 1.95).multiplyScalar(lerp(1, 0.30, lit));
     L.uSky.value.set(0.10, 0.12, 0.17).multiplyScalar(lerp(1, 0.55, lit));
@@ -345,12 +359,12 @@ export class Journey implements Actor {
     L.uRimDir.value.set(0.85, 0.15, -0.6).normalize();
     L.uRim2Dir.value.set(-0.6, lerp(0.2, -0.6, horizon), -0.6).normalize();
     mix("a", L.uRim.value).multiplyScalar(lerp(0.35, 1.1, lit) + core * 0.5);
+    if (lit > 0) L.uKey.value.multiply(mix("key", this.tint)).multiplyScalar(1 + 1.6 * (range(k, 0.3, 1) - range(k, 2, 2.6)));
     if (lit > 0) mix("b", L.uRim2.value).multiplyScalar(1.0 * lit + core * 0.4);
     else L.uRim2.value.set(0.08, 0.3, 1).multiplyScalar(0.9 * horizon + 0.12);
     L.uEnv.value = lerp(1, 0.45, lit);
     L.uFade.value = lerp(1, 1.15, lit);
     L.uFogAmt.value = 0;
-    L.uIrid.value = 0;
 
     const tu = this.tunnel.u;
     this.tunnel.group.visible = inTunnel;
@@ -362,8 +376,7 @@ export class Journey implements Actor {
       tu.uCore.value = core;
       tu.uTime.value = f.time;
       tu.uStreak.value = Math.abs(v) * 2.2;
-      mix("a", tu.uA.value);
-      mix("b", tu.uB.value);
+      this.tunnel.look(tu.uTravel.value, tu.uMorph.value);
       mix("tint", tu.uTint.value);
     }
     mix("haze", u.uHaze.value).multiplyScalar(lit);
@@ -388,6 +401,8 @@ export class Journey implements Actor {
     const m = this.unit;
     const M = this.monitor!;
     const cam = this.roomCam;
+    // The camera steps aside at the end, so the words have a side of their own.
+    const truck = -at(C.room.truck, s) * 0.66 * (1 - this.narrow);
     const co = this.corridor;
 
     const pull = at(C.room.pull, s) * m;
@@ -396,18 +411,25 @@ export class Journey implements Actor {
     const t = f.time;
     const settled = range(s, 39.4, 41);
     cam.position.set(
-      this.look.x * 0.07 * settled * range(s, 41, 41.5) + Math.sin(t * 17) * 0.008 * shake,
+      truck + this.look.x * 0.07 * settled * range(s, 41, 41.5) + Math.sin(t * 17) * 0.008 * shake,
       drop + this.look.y * 0.05 * range(s, 41, 41.5) + Math.sin(t * 21 + 2) * 0.008 * shake,
       pull,
     );
     cam.rotation.set(0, 0, at(C.room.tilt, s));
 
     const total = at(G.distance, s) * m;
-    const feet = (at(G.feet, s) + 0.9) * m - 0.9;
+    // While it runs, its boots are on the arcade's own floor.
+    const half = Math.tan((C.arcade.fov / 2) * RAD);
+    const wide = lerp(C.arcade.fov, 74, this.narrow * 0.6);
+    const floor = (-C.arcade.height * half) / Math.tan((wide / 2) * RAD);
+    const run = at(G.run, s);
+    this.stride += f.dt * (7.6 + Math.abs(v) * 9);
+    const step = Math.sin(this.stride);
+    const feet = lerp((at(G.feet, s) + 0.9) * m - 0.9, floor + run * Math.abs(Math.cos(this.stride)) * 0.07, at(G.ground, s));
     const plant = at(G.plant, s);
     const free = 1 - plant * 0.86;
-    F.pose(T.poses as PoseKey[], s, this.secondary(s, v * free, f, free));
-    F.place(at(T.figure.x, 35.5) + Math.sin(t * 0.5) * 0.012 * free, drop + feet + Math.sin(t * 0.9) * 0.012 * free, pull - total, at(G.yaw, s), at(G.pitch, s), at(G.roll, s), plant);
+    F.pose(T.poses as PoseKey[], s, this.secondary(s, v * free, f, free * (1 - run * 0.8)), run > 0 ? { a: "runA", b: "runB", k: 0.5 + 0.5 * step, w: run } : undefined);
+    F.place(Math.sin(t * 0.5) * 0.012 * free, drop + feet + Math.sin(t * 0.9) * 0.012 * free, pull - total, at(G.yaw, s), at(G.pitch, s), at(G.roll, s), plant);
 
     const breakAt = at(T.monitor.shatter, s);
     const light = at(T.monitor.light, s);
@@ -430,7 +452,7 @@ export class Journey implements Actor {
     cu.uFoot.value.set(0, 0, -travel - seen);
     cu.uFootOn.value = range(s, 38.6, 39.6) * (1 - range(s, 41.5, 42.4));
     cu.uFlood.value = 0;
-    co.camera.fov = lerp(C.arcade.fov, 74, this.narrow * 0.6);
+    co.camera.fov = wide;
     co.camera.updateProjectionMatrix();
     co.camera.position.set(0, C.arcade.height, -travel);
     co.camera.rotation.set(0, 0, at(C.arcade.roll, s));
@@ -439,16 +461,15 @@ export class Journey implements Actor {
     const L = F.u;
     const fin = range(s, 45.4, 46.4);
     L.uTime.value = t;
-    L.uFace.value = at(T.face, s);
+    F.mood(T.face, s, t, this.eye.x, this.eye.y);
     L.uKeyDir.value.set(lerp(-0.4, -0.55, end), lerp(0.5, 0.62, end), 0.72).normalize();
     L.uKey.value.set(lerp(0.95, 1.12, end), lerp(1.0, 1.18, end), lerp(1.5, 1.5, end));
     L.uSky.value.set(lerp(0.10, 0.07, end), lerp(0.12, 0.09, end), lerp(0.62, 0.17, end));
     L.uGround.value.set(lerp(0.04, 0.02, end), lerp(0.05, 0.022, end), lerp(0.75, 0.10, end));
     L.uRimDir.value.set(0.92, 0.2, -0.35).normalize();
     L.uRim2Dir.value.set(-0.92, 0.2, -0.35).normalize();
-    // The closing title is set across the body, so the front falls into shade.
-    L.uKey.value.multiplyScalar(1 - fin * 0.62);
-    L.uSky.value.multiplyScalar(1 - fin * 0.4);
+    // Last light: a warm key from the words' side, the cobalt of the screen behind.
+    L.uKey.value.lerp(this.tint.set(1.72, 1.58, 1.42), fin);
     const side = lerp(2.4, 0.5, end) + fin * 0.9;
     L.uRim.value.set(0.55 * side, 0.68 * side, 1.25 * side);
     L.uRim2.value.set(0.55 * side, 0.68 * side, 1.25 * side);
@@ -461,6 +482,7 @@ export class Journey implements Actor {
     const arriveIn = at(T.finale.stickers, s);
     S.stickers.visible = arriveIn > 0;
     S.u.uIn.value = arriveIn;
+    S.u.uTall.value = this.narrow > 0.5 ? 1 : 0;
     S.u.uTime.value = t;
     S.u.uPointer.value.set(this.look.x, this.look.y);
     const h = Math.tan((C.room.fov / 2) * RAD);
@@ -468,7 +490,7 @@ export class Journey implements Actor {
     S.u.uRise.value = range(s, 46.6, 48.8) * 0.5;
     const dots = at(T.finale.bokeh, s);
     S.bokeh.visible = dots > 0;
-    S.bokeh.position.set(0, drop, pull - 0.6);
+    S.bokeh.position.set(truck, drop, pull - 0.6);
     S.b.uIn.value = dots;
     S.b.uTime.value = t;
     S.b.uRise.value = (s - 45.6) * 0.32;
@@ -478,7 +500,7 @@ export class Journey implements Actor {
     u.uSpin.value = at(T.arcade.spin, s) * 0.55;
     u.uChroma.value = 0.008 + shake * 0.02;
     u.uGlow.value = lerp(0.115, 0.06, range(s, 38, 40)) + end * 0.03;
-    u.uStreak.value = dots * 0.9;
+    u.uStreak.value = dots * 0.25;
     u.uExposure.value = 1;
     u.uHaze.value.set(0, 0, 0);
     const bg = light * (1 - end);

@@ -4,7 +4,7 @@ import { material, type Uniforms } from "../glsl";
 
 /** Die-cut stickers slap onto the glass of the camera, bokeh drifts behind. */
 const STICKER_VS = /* glsl */ `
-in vec3 position; in vec2 uv; in vec4 iAt, iInfo; uniform float uIn, uTime; uniform vec2 uView, uPointer; uniform float uRise, uFront;
+in vec3 position; in vec2 uv; in vec4 iAt, iInfo; in vec2 iTall; uniform float uIn, uTime, uTall; uniform vec2 uView, uPointer; uniform float uRise, uFront;
 out vec2 vUv, vP; out float vPop, vTilt; flat out float vCell;
 void main(){
   // iAt: x, y (fraction of half view), depth, size    iInfo: cell, delay, angle, seed
@@ -14,7 +14,7 @@ void main(){
   vec2 q = position.xy * pop; float k = iAt.w * min(uView.x * .62, uView.y);
   // the sheet curls while it lands
   float curl = (1. - t) * 1.4 + .05; float z = curl * (q.x * q.x + q.y * .3) * k * .8;
-  vec2 at = iAt.xy * uView + uPointer * (.02 + iAt.z * .07) * vec2(uView.y);
+  vec2 at = mix(iAt.xy, iTall, uTall) * uView + uPointer * (.02 + iAt.z * .07) * vec2(uView.y);
   at.y += uRise * (.12 + iAt.z * .55) * uView.y + sin(uTime * .7 + iInfo.w * 30.) * uView.y * .008;
   vec2 p = rot(a) * q * k;
   vUv = uv; vP = position.xy; vPop = step(.001, pop) * (uFront > .5 ? step(.5, iAt.z) : step(iAt.z, .5)); vCell = iInfo.x; vTilt = a + uPointer.x * .8 + z * 2.;
@@ -58,20 +58,12 @@ void main(){
   o = vec4(c * (disc * .5 + hot) * vA, 1.);
 }`;
 
-const LAYOUT: [number, number, number, number, number, number][] = [
-  // cell, x, y, depth, size, angle      (x, y as fractions of half the view)
-  [8, -0.86, 0.80, 0.9, 0.42, 0.16],
-  [6, -0.36, 0.62, 0.5, 0.30, -0.18],
-  [3, 0.24, 0.72, 0.35, 0.40, 0.12],
-  [0, 0.86, 0.76, 0.85, 0.46, 0.30],
-  [4, -0.93, 0.05, 0.7, 0.44, -0.20],
-  [5, 0.60, 0.20, 0.55, 0.32, 0.05],
-  [9, 0.94, -0.02, 0.8, 0.36, -0.14],
-  [11, -0.78, -0.62, 0.95, 0.52, 0.18],
-  [1, -0.36, -0.60, 0.4, 0.28, -0.26],
-  [7, 0.30, -0.52, 0.45, 0.36, -0.10],
-  [2, 0.80, -0.62, 0.9, 0.52, 0.14],
-  [10, 0.30, -0.95, 0.6, 0.34, 0.1],
+/** Three, and each one means something: the mark, the work, the invitation. */
+const LAYOUT: [cell: number, x: number, y: number, depth: number, size: number, angle: number, tallX: number, tallY: number][] = [
+  // x and y are fractions of half the view; the last two are for a tall window
+  [6, 0.86, 0.64, 0.35, 0.24, 0.20, -0.74, -0.02],
+  [4, 0.93, -0.08, 0.40, 0.30, 0.14, 0.78, -0.20],
+  [5, 0.24, -0.46, 0.75, 0.25, 0.05, -0.70, -0.50],
 ];
 
 export class Finale {
@@ -87,11 +79,11 @@ export class Finale {
     g.index = plane.index;
     g.setAttribute("position", plane.getAttribute("position"));
     g.setAttribute("uv", plane.getAttribute("uv"));
-    const order = [7, 2, 0, 9, 4, 6, 10, 5, 1, 3, 8, 11];
     g.setAttribute("iAt", new THREE.InstancedBufferAttribute(new Float32Array(LAYOUT.flatMap(([, x, y, d, s]) => [x, y, d, s])), 4));
-    g.setAttribute("iInfo", new THREE.InstancedBufferAttribute(new Float32Array(LAYOUT.flatMap(([c, , , , , a], i) => [c, order[i] / 12, a, r()])), 4));
+    g.setAttribute("iInfo", new THREE.InstancedBufferAttribute(new Float32Array(LAYOUT.flatMap(([c, , , , , a], i) => [c, i / 3, a, r()])), 4));
+    g.setAttribute("iTall", new THREE.InstancedBufferAttribute(new Float32Array(LAYOUT.flatMap((l) => l.slice(6))), 2));
     g.instanceCount = LAYOUT.length;
-    this.u = { uMap: { value: map }, uIn: { value: 0 }, uTime: { value: 0 }, uView: { value: new THREE.Vector2(1, 1) }, uPointer: { value: new THREE.Vector2() }, uRise: { value: 0 } };
+    this.u = { uTall: { value: 0 }, uMap: { value: map }, uIn: { value: 0 }, uTime: { value: 0 }, uView: { value: new THREE.Vector2(1, 1) }, uPointer: { value: new THREE.Vector2() }, uRise: { value: 0 } };
     // Half of them sit behind the figure, half in front of it.
     for (const front of [0, 1]) {
       const m = new THREE.Mesh(g, material(STICKER_VS, STICKER_FS, { ...this.u, uFront: { value: front } }, { transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }));
@@ -106,8 +98,8 @@ export class Finale {
     h.setAttribute("position", q.getAttribute("position"));
     const at: number[] = [];
     for (let i = 0; i < dots; i++) {
-      // mostly on the right, thinning toward the figure
-      const x = r() < 0.72 ? 0.7 + r() * 3.4 : -0.7 - r() * 3.2;
+      // on the figure's side, so nothing floats behind the words
+      const x = r() < 0.86 ? 0.8 + r() * 3.2 : 0.1 - r() * 0.6;
       at.push(x, (r() - 0.5) * 0.6, -1.2 - r() * 3.6, r());
     }
     h.setAttribute("iAt", new THREE.InstancedBufferAttribute(new Float32Array(at), 4));

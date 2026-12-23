@@ -284,39 +284,52 @@ noscript .loader, .no-js .loader { display: none; }
 .goal__tablet { position: absolute; left: var(--margin); top: calc(32vh + 31vw); width: 44vw; aspect-ratio: 634 / 478; }
 .goal__copy { position: absolute; left: 58.7vw; top: calc(32vh + 31vw + 6vw); width: 30vw; display: grid; gap: 1.1em; }
 .no-gl .goal__tablet { background: #000 url("/stills/tablet.webp") center / cover; border-radius: 3vw; border: 1.6vw solid #0c0c0d; }
-.lines { position: absolute; inset: 0; color: #fff; text-transform: uppercase; font-size: 6vw; line-height: 1.15; letter-spacing: -0.02em; text-align: center; visibility: hidden; pointer-events: none; }
-.lines__in { position: absolute; left: 0; right: 0; top: 50%; transform-origin: 50% 50%; will-change: transform; }
-.lines p { display: flex; justify-content: center; white-space: nowrap; }
-.lines span { display: block; margin-inline: 0.14em; will-change: transform; }
+.lines { position: absolute; inset: 0; color: #fff; visibility: hidden; pointer-events: none; }
+/* Each sentence owns the half of the window the figure is not in. */
+.say { position: absolute; top: 50%; font-size: min(9vw, 19vh); line-height: 1; letter-spacing: -0.045em; white-space: nowrap; translate: 0 -50%; }
+.say .ln { padding-block: 0.06em 0.14em; margin-block: -0.06em -0.14em; }
+.say .wd, .say .ch { will-change: transform; }
+.say--a { left: var(--margin); }
+.say--b { right: var(--margin); text-align: right; }
+.say--c { inset: 0; translate: none; font-size: min(8vw, 17vh); text-align: center; }
+.say--c .ln { position: absolute; left: 0; right: 0; }
+.say--c .ln:first-child { top: 14vh; }
+.say--c .ln:last-child { bottom: 9vh; }
 @media (max-width: 811px) {
   .goal__title { top: 22vh; font-size: 11.2vw; }
   /* On a phone the tablet comes last, so the shot starts where reading ends. */
   .goal__copy { left: var(--margin); width: auto; right: 12vw; top: calc(22vh + 46vw); }
   .goal__tablet { top: calc(22vh + 46vw + 330px); width: calc(100vw - 2 * var(--margin)); }
   .goal__flow { height: calc(22vh + 134vw + 350px); }
-  .lines { font-size: 5.3vw; }
+  .say { top: 11vh; translate: none; font-size: 17.5vw; }
+  .say--b { right: auto; left: var(--margin); text-align: left; }
+  .say--c { top: 0; font-size: 13vw; }
+  .say--c .ln:first-child { top: 12vh; }
+  .say--c .ln:last-child { bottom: 11vh; }
 }
 
 /* Home: finale ---------------------------------------------------------- */
 .end { position: relative; height: 450vh; margin-bottom: -100vh; color: #fff; --focus: #fff; }
-.end__link { position: absolute; inset: 0 -4%; border-radius: 20px; }
-.end__title .ln::after { content: ""; }
 .end__pin { position: sticky; top: 0; height: 100vh; overflow: clip; }
-.end__in { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); text-align: center; width: max-content; }
-.end__sub { font-size: var(--label); text-transform: uppercase; margin-bottom: 1.6em; text-shadow: 0 0 10px rgb(0 0 0 / 0.9), 0 0 24px rgb(0 0 0 / 0.7); }
-.end__title { display: block; position: relative; }
-.end__title .ln { padding-inline: 0.06em; }
-.end__title a::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -0.02em; height: 0.055em; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.7s var(--ease); }
-@media (hover: hover) { .end__title a:hover::after { transform: none; transform-origin: 0 50%; } }
-.end__crosses { position: absolute; inset: 24.9vh 20vw; display: grid; grid-template-columns: 1fr 1fr 1fr; justify-items: center; align-content: space-between; }
-.end__crosses .cross:nth-child(3n + 1) { justify-self: start; }
-.end__crosses .cross:nth-child(3n) { justify-self: end; }
-.more { position: absolute; left: 50%; bottom: 7vh; translate: -50% 0; height: 53px; padding: 0 26px; gap: 24px; font-size: 12px; font-weight: 400; background: #fff; color: #000; --focus: #fff; }
-.more::before { display: none; }
-.more > span { margin: 0; }
-.more svg { width: 12px; height: 14px; animation: nudge 1.6s var(--ease) infinite; }
+/* Words on the left, the figure on the right, nothing on top of anything. */
+.end__in { position: absolute; left: var(--margin); top: 50%; translate: 0 -52%; }
+.end__title { display: block; margin-left: -0.05em; font-size: min(9.4vw, 19vh); line-height: 0.98; letter-spacing: -0.045em; }
+.end__title .ln { padding-block: 0.06em 0.16em; margin-block: -0.06em -0.16em; }
+.end__title .ln::after { content: ""; }
+.end__more { margin-top: clamp(24px, 2.6vw, 44px); display: flex; align-items: center; gap: clamp(20px, 2.2vw, 40px); }
+.end__more p { max-width: 19em; font-size: var(--body); line-height: 1.38; text-wrap: balance; }
+.end__more .pill { flex: none; }
+.more { position: absolute; left: var(--margin); bottom: 5.5vh; min-height: 44px; display: inline-flex; align-items: center; gap: 12px; font-size: 14px; color: #fff; --focus: #fff; }
+.more svg { width: 11px; height: 13px; animation: nudge 1.6s var(--ease) infinite; }
 @keyframes nudge { 0%, 20% { transform: translateY(-3px); } 60%, 100% { transform: translateY(4px); } }
-@media (max-width: 811px) { .end__title { font-size: 11.4vw; } .end__sub { max-width: 74vw; margin-inline: auto; line-height: 1.45; } .end__crosses { inset: 30vh 8vw; } }
+@media (max-width: 811px) {
+  .end__in { top: calc(92px + env(safe-area-inset-top)); right: var(--margin); translate: none; }
+  .end__title { font-size: min(18.4vw, 13vh); }
+  .end__more { margin-top: 18px; display: block; }
+  .end__more p { max-width: 19em; font-size: 15px; }
+  /* Within reach of a thumb. */
+  .end__more .pill { position: fixed; left: var(--margin); right: var(--margin); bottom: calc(22px + env(safe-area-inset-bottom)); justify-content: center; }
+}
 
 /* Footer ---------------------------------------------------------------- */
 .foot { position: relative; background: var(--sheet); color: #000; padding: clamp(110px, 21vh, 230px) var(--margin) 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
@@ -378,7 +391,9 @@ noscript .loader, .no-js .loader { display: none; }
 .is-static .goal__pin { position: relative; height: auto; overflow: visible; }
 .is-static .goal__flow { position: relative; height: calc(32vh + 31vw + 40vw); }
 .is-static .lines { position: relative; inset: auto; visibility: visible; background: #000 url("/stills/journey.webp") center / cover; min-height: 100vh; }
-.is-static .lines__in { transform: translateY(-50%); }
+.is-static .lines { display: grid; align-content: center; gap: 5vh; padding: 0 var(--margin); }
+.is-static .say { position: relative; inset: auto; translate: none; text-align: left; font-size: clamp(38px, 6vw, 96px); white-space: normal; }
+.is-static .say .ln { position: relative; inset: auto; }
 .is-static .reel__stage { height: 100vh; margin-top: 0; }
 .is-static .reel__thumb { display: none; }
 .is-static .reel__grid { min-height: 0; padding-bottom: 5vw; }

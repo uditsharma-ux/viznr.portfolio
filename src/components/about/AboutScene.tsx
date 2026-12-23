@@ -45,7 +45,7 @@ export function AboutScene() {
       const ready = (async () => {
         const small = s.tier !== "high";
         const [body, rig] = await Promise.all([
-          assets.mesh(small ? "figure-lite" : "figure", small ? 501572 : 1458848),
+          assets.mesh(small ? "figure-lite" : "figure", small ? 591944 : 1531916),
           assets.bytes("/models/figure-rig.json", 600).then((b) => JSON.parse(new TextDecoder().decode(b)) as Rig),
         ]);
         if (dead) return;

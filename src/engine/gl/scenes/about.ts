@@ -247,7 +247,7 @@ export class AboutWorld implements Actor {
     L.uEnv.value = 0.12;
     L.uFade.value = 1;
     L.uFaceOn.value = 0.6;
-    L.uFace.value = 0;
+    F.mood([[0, 0]], 1, t);
 
     this.u.uTime.value = t;
     this.u.uZoom.value = clamp(Math.abs(engine.scroll.vSmooth) / engine.size.h / 14, 0, 0.12) + range(p, 1.75, 2.45) * 0.1;

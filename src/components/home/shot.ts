@@ -20,13 +20,15 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
   const flow = $("[data-goal-flow]");
   const tablet = $("[data-goal-tablet]");
   const lines = $("[data-lines]");
-  const linesIn = lines.querySelector<HTMLElement>(".lines__in")!;
-  const rows = [...linesIn.querySelectorAll<HTMLElement>("p")].map((p) => [...p.querySelectorAll<HTMLElement>("span")]);
+  // Three sentences, each cut into the pieces that rise and leave on their own.
+  const says = [...lines.querySelectorAll<HTMLElement>(".say")].map((el) => {
+    const chars = [...el.querySelectorAll<HTMLElement>(".ch")];
+    return { el, rows: [...el.querySelectorAll<HTMLElement>(".ln")], bits: chars.length ? chars : [...el.querySelectorAll<HTMLElement>(".wd")] };
+  });
   const end = $("[data-end]");
   const title = end.querySelector<HTMLElement>(".end__title")!;
   const letters = [...title.querySelectorAll<HTMLElement>(".ch")];
   const sub = $("[data-end-sub]");
-  const crosses = [...end.querySelectorAll<HTMLElement>(".cross")];
   const link = end.querySelector<HTMLElement>(".end__link")!;
   const more = $<HTMLButtonElement>("[data-more]");
   const foot = $(".foot");
@@ -34,22 +36,10 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
   let top = 0;
   let footTop = 0;
   const tab = { x: 0, y: 0, w: 1, h: 1 };
-  let deltas: number[][] = [];
   const measure = () => {
     top = goal.getBoundingClientRect().top + scrollY;
     footTop = foot.getBoundingClientRect().top + scrollY;
     Object.assign(tab, { x: tablet.offsetLeft, y: tablet.offsetTop, w: tablet.offsetWidth, h: tablet.offsetHeight });
-    const span = engine.size.w * (engine.size.mobile ? 1.02 : 0.915);
-    deltas = rows.map((ws) => {
-      const widths = ws.map((w) => w.offsetWidth);
-      const gap = (span - widths.reduce((a, b) => a + b, 0)) / Math.max(1, ws.length - 1);
-      let x = (engine.size.w - span) / 2;
-      return ws.map((w, i) => {
-        const d = x - w.offsetLeft;
-        x += widths[i] + gap;
-        return d;
-      });
-    });
   };
   const offSize = engine.onResize(measure);
 
@@ -107,20 +97,30 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
       ribbon.flow.copy(m);
     }
 
-    // Words: appear together, drift to the edges, then rush past.
-    const alpha = sample(T.lines.opacity as Track, s);
-    vis(lines, alpha > 0.002);
-    if (alpha > 0.002) {
-      const spread = sample(T.lines.spread as Track, s);
-      const grow = sample(T.lines.scale as Track, s);
-      lines.style.opacity = alpha.toFixed(3);
-      linesIn.style.transform = `translate3d(0,-50%,0) scale(${grow.toFixed(4)})`;
-      rows.forEach((ws, i) => {
-        const lead = i === 1 ? 0 : i === 0 ? 0.14 : 0.06;
-        const t = ease.inOut(range(spread, lead, lead + 0.84));
-        ws.forEach((el, j) => (el.style.transform = `translate3d(${(deltas[i][j] * t).toFixed(2)}px,0,0)`));
+    // One sentence at a time, on whichever side the figure has left free.
+    vis(lines, s > T.lines[0].in[0] && s < T.lines[2].out[1]);
+    says.forEach(({ el, rows, bits }, i) => {
+      const cue = T.lines[i];
+      const on = s > cue.in[0] && s < cue.out[1];
+      vis(el, on);
+      if (!on) return;
+      const n = bits.length;
+      const inn = range(s, cue.in[0], cue.in[1]);
+      const out = range(s, cue.out[0], cue.out[1]);
+      // the second one answers when it is touched
+      const press = i === 1 ? range(s, 8.95, 9.75) : 0;
+      bits.forEach((b, j) => {
+        const d = n > 1 ? (j / (n - 1)) * 0.5 : 0;
+        const y = (1 - ease.out3(range(inn, d, d + 0.5))) * 114 - ease.in2(range(out, d, d + 0.5)) * 114;
+        const hop = press > 0 && press < 1 ? Math.max(0, Math.sin((press * 1.9 - (j / n) * 0.9) * Math.PI)) * 9 : 0;
+        b.style.transform = `translate3d(0,${(y - hop).toFixed(2)}%,0)`;
       });
-    }
+      // the last one makes room as the figure falls away between its two lines
+      if (i === 2) {
+        const part = range(s, 11.4, 14.1);
+        rows.forEach((r, k) => (r.style.translate = `0 ${((k ? 1 : -1) * part * 5).toFixed(2)}vh`));
+      }
+    });
 
     // Closing title: letters rise through their line, and leave the same way.
     const F = T.finale;
@@ -138,16 +138,13 @@ export function directShot(journey: Journey | null, ribbon: Ribbon | null) {
         const o = ease.in2(range(out, ((i * 5) % n) / n * 0.55, ((i * 5) % n) / n * 0.55 + 0.4));
         el.style.transform = `translate3d(0,${((1 - r) * 112 - o * 112).toFixed(2)}%,0)`;
       });
-      sub.style.opacity = String(range(inn, 0.55, 0.95));
-      crosses.forEach((el, i) => {
-        const r = ease.out3(range(inn, 0.2 + i * 0.07, 0.6 + i * 0.07));
-        el.style.transform = `rotate(${((1 - r) * 180).toFixed(1)}deg) scale(${r.toFixed(3)})`;
-      });
-    } else crosses.forEach((el) => (el.style.transform = "scale(0)"));
+      sub.style.opacity = String(range(inn, 0.6, 0.95) * (1 - range(out, 0.35, 0.8)));
+      sub.style.transform = `translate3d(0,${((1 - ease.out3(range(inn, 0.6, 1))) * 24).toFixed(1)}px,0)`;
+    }
 
     const pill = sample(F.button as Track, s);
     vis(more, pill > 0.01);
-    more.style.transform = `translate3d(0,${((1 - pill) * 160).toFixed(1)}%,0)`;
+    more.style.opacity = pill.toFixed(3);
 
     const scene = s < 2.6 ? "page" : s < 14.8 ? "void" : s < 35.6 ? "tunnel" : s < 44.4 ? "corridor" : s < 48.6 ? "finale" : "page";
     if (scene !== shown) {

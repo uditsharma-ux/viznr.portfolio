@@ -21,11 +21,12 @@ export async function mountHome() {
   if (!s || engine.prefs.staticMode) return () => undo.forEach((f) => f());
 
   const small = s.tier !== "high";
-  const [vee, body, rig, stickers] = await Promise.all([
+  const [vee, body, rig, stickers, hall] = await Promise.all([
     assets.mesh(small ? "vee-lite" : "vee", small ? 88760 : 277016),
-    assets.mesh(small ? "figure-lite" : "figure", small ? 501572 : 1458848),
+    assets.mesh(small ? "figure-lite" : "figure", small ? 591944 : 1531916),
     assets.bytes("/models/figure-rig.json", 600).then((b) => JSON.parse(new TextDecoder().decode(b)) as Rig),
     assets.track(loadMedia("/textures/stickers.webp"), 96000),
+    assets.track(loadMedia("/textures/hall.webp"), 254000),
   ]);
 
   const heroBox = new Track($("[data-hero]"));
@@ -100,7 +101,7 @@ export async function mountHome() {
     s.add(new Cards(s, [...document.querySelectorAll<HTMLElement>("[data-media]")])),
   );
 
-  const journey = new Journey(s, { figure: body, rig, stickers: stickers.map });
+  const journey = new Journey(s, { figure: body, rig, stickers: stickers.map, hall: hall.map });
   undo.push(s.add(journey), directShot(journey, cyan));
 
   await Promise.all([s.compile(hero.scene, hero.camera), s.compile(s.scene, s.camera), journey.warm()]);

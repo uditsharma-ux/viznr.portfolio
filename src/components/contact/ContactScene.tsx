@@ -24,18 +24,17 @@ export function ContactScene() {
     undo.push(() => clearTimeout(late));
     const letters = [...document.querySelectorAll<HTMLElement>(".hello__title .ch")];
     const parts = [...document.querySelectorAll<HTMLElement>("[data-hello]")];
-    const crosses = [...document.querySelectorAll<HTMLElement>(".hello .cross")];
 
     const small = s.tier !== "high";
     let journey: Journey | null = null;
     const ready = (async () => {
       const [body, rig, stickers] = await Promise.all([
-        assets.mesh(small ? "figure-lite" : "figure", small ? 501572 : 1458848),
+        assets.mesh(small ? "figure-lite" : "figure", small ? 591944 : 1531916),
         assets.bytes("/models/figure-rig.json", 600).then((b) => JSON.parse(new TextDecoder().decode(b)) as Rig),
         assets.track(loadMedia("/textures/stickers.webp"), 96000),
       ]);
       if (dead) return;
-      journey = new Journey(s, { figure: body, rig, stickers: stickers.map });
+      journey = new Journey(s, { figure: body, rig, stickers: stickers.map, hall: stickers.map });
       journey.s = 45.45;
       journey.zoom = 1;
       undo.push(s.add(journey));
@@ -59,10 +58,6 @@ export function ContactScene() {
           el.style.transform = `translate3d(0,${((1 - a) * 112 - o * 112).toFixed(2)}%,0)`;
         });
         parts.forEach((el) => (el.style.opacity = String(range(t, 1.3, 1.9) * (1 - range(p, 0.1, 0.5)))));
-        crosses.forEach((el, i) => {
-          const r = ease.out3(range(t, 1 + i * 0.08, 1.6 + i * 0.08));
-          el.style.transform = `rotate(${((1 - r) * 180).toFixed(1)}deg) scale(${r.toFixed(3)})`;
-        });
       }, ORDER.dom),
       overrideTone(() => (engine.scroll.y + 72 < engine.size.h ? true : null)),
     );

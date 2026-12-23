@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ContactScene } from "@/components/contact/ContactScene";
 import { CopyEmail, FootBase, NextPage } from "@/components/Footer";
 import { PageStart } from "@/components/PageStart";
-import { Arrow, Crosses, Split } from "@/components/Text";
+import { Arrow, PillText, Split } from "@/components/Text";
 import { profile, SITE } from "@/content/profile";
 import { resumeHref } from "@/content/resume";
 
@@ -22,12 +22,14 @@ export default function Contact() {
       <main id="main" className="contact">
         <section className="hello on-dark" data-tone="dark" aria-label="Contact">
           <div className="hello__pin">
-            <Crosses n={6} className="end__crosses" fx="none" />
             <div className="end__in">
-              <p className="end__sub" data-hello>
-                Available for product design opportunities, internships and creative collaborations.
-              </p>
-              <Split as="h1" fx="none" letters className="l end__title hello__title" lines={["Let's make", "something useful."]} />
+              <Split as="h1" fx="none" letters className="l end__title hello__title" lines={["Let's make", "something", "useful."]} />
+              <div className="end__more" data-hello>
+                <p>Available for product design opportunities, internships and creative collaborations.</p>
+                <a href={`mailto:${profile.email}`} className="pill pill--fill">
+                  <PillText>Email me</PillText>
+                </a>
+              </div>
             </div>
           </div>
         </section>

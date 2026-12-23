@@ -78,32 +78,26 @@ export default function Home() {
               </div>
             </div>
             <div className="lines" data-lines>
-              <div className="lines__in">
-                {["From a question", "To an interaction", "To a product people can use"].map((l) => (
-                  <p key={l}>
-                    {l.split(" ").map((w, i) => (
-                      <span key={i}>{w}</span>
-                    ))}
-                  </p>
-                ))}
-              </div>
+              <Split as="p" fx="none" className="say say--a" lines={["From", "a question"]} />
+              <Split as="p" fx="none" className="say say--b" letters lines={["to an", "interaction"]} />
+              <Split as="p" fx="none" className="say say--c" lines={["to a product", "people can use."]} />
             </div>
           </div>
         </section>
 
         <section className="end" data-end aria-label="Contact">
           <div className="end__pin">
-            <Crosses n={6} className="end__crosses" fx="none" />
             <div className="end__in">
-              <p className="end__sub" data-end-sub>
-                Available for product design opportunities, internships and creative collaborations.
-              </p>
-              <Split as="h2" fx="none" letters className="l end__title" lines={["Let's make", "something useful."]} />
-              <Go href="/contact" className="end__link" aria-label="Contact Udeet" />
+              <Split as="h2" fx="none" letters className="l end__title" lines={["Let's make", "something", "useful."]} />
+              <div className="end__more" data-end-sub>
+                <p>Available for product design opportunities, internships and creative collaborations.</p>
+                <Go href="/contact" className="pill pill--fill end__link">
+                  <PillText>Get in touch</PillText>
+                </Go>
+              </div>
             </div>
-            <button type="button" className="pill more" data-more>
-              <DownArrow />
-              <span>Continue to scroll</span>
+            <button type="button" className="more" data-more>
+              <span>Keep scrolling</span>
               <DownArrow />
             </button>
           </div>
